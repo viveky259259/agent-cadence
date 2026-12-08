@@ -8,7 +8,7 @@ import {
   EncryptedVaultSecretStore,
   ManualSimulatedClock,
   SecretRedactor,
-} from "@agents-clock/core";
+} from "agent-cadence-core";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = fs.existsSync(

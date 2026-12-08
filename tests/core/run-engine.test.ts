@@ -41,7 +41,7 @@ function writeFlakyWorkerExt(dir: string, stateFile: string): void {
   fs.writeFileSync(
     path.join(dir, "index.mjs"),
     `import fs from "node:fs";
-import { defineExtension } from "@agents-clock/extension-sdk";
+import { defineExtension } from "agent-cadence-sdk";
 const manifest = JSON.parse(fs.readFileSync(new URL("./manifest.json", import.meta.url), "utf8"));
 export default defineExtension({
   manifest,

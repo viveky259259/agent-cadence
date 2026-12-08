@@ -3,8 +3,8 @@ import test from "node:test";
 import {
   computeOccurrencesInWindow,
   parseNaturalSchedule,
-} from "@agents-clock/core";
-import { ScheduleSpec } from "@agents-clock/extension-sdk";
+} from "agent-cadence-core";
+import { ScheduleSpec } from "agent-cadence-sdk";
 import { createTestCore } from "../helpers.js";
 
 test("Schedule math handles IANA zones, DST spring-forward/fall-back, cron, RRULE, and explicit list", () => {

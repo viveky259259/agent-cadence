@@ -1,19 +1,19 @@
 {
-  "name": "@agents-clock/ui",
+  "name": "agent-cadence-ui",
   "version": "1.0.0",
-  "description": "Declarative local web dashboard assets for Agents Clock",
+  "description": "Declarative local web dashboard assets for Agent Cadence",
   "license": "MIT",
   "engines": {
     "node": ">=26.0.0"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/viveky259259/agents-clock.git",
+    "url": "git+https://github.com/viveky259259/agent-cadence.git",
     "directory": "packages/ui"
   },
-  "homepage": "https://github.com/viveky259259/agents-clock#readme",
+  "homepage": "https://github.com/viveky259259/agent-cadence#readme",
   "bugs": {
-    "url": "https://github.com/viveky259259/agents-clock/issues"
+    "url": "https://github.com/viveky259259/agent-cadence/issues"
   },
   "publishConfig": {
     "access": "public"

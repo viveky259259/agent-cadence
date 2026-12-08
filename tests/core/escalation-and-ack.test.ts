@@ -38,7 +38,7 @@ test("Escalation repeats, escalates stages, handles snooze & ack, and enforces q
     fs.writeFileSync(
       path.join(cmpDir, "index.mjs"),
       `import fs from "node:fs";
-import { defineExtension } from "@agents-clock/extension-sdk";
+import { defineExtension } from "agent-cadence-sdk";
 const manifest = JSON.parse(fs.readFileSync(new URL("./manifest.json", import.meta.url), "utf8"));
 export default defineExtension({
   manifest,

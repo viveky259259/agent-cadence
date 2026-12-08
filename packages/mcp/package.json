@@ -1,19 +1,19 @@
 {
-  "name": "@agents-clock/mcp",
+  "name": "agent-cadence-mcp",
   "version": "1.0.0",
-  "description": "Model Context Protocol (MCP) stdio server for Agents Clock",
+  "description": "Model Context Protocol (MCP) stdio server for Agent Cadence",
   "license": "MIT",
   "engines": {
     "node": ">=26.0.0"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/viveky259259/agents-clock.git",
+    "url": "git+https://github.com/viveky259259/agent-cadence.git",
     "directory": "packages/mcp"
   },
-  "homepage": "https://github.com/viveky259259/agents-clock#readme",
+  "homepage": "https://github.com/viveky259259/agent-cadence#readme",
   "bugs": {
-    "url": "https://github.com/viveky259259/agents-clock/issues"
+    "url": "https://github.com/viveky259259/agent-cadence/issues"
   },
   "publishConfig": {
     "access": "public"
@@ -25,7 +25,7 @@
     "dist"
   ],
   "bin": {
-    "agents-clock-mcp": "dist/index.js"
+    "agent-cadence-mcp": "dist/index.js"
   },
   "exports": {
     ".": {
@@ -37,8 +37,8 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@agents-clock/core": "1.0.0",
-    "@agents-clock/extension-sdk": "1.0.0",
+    "agent-cadence-core": "1.0.0",
+    "agent-cadence-sdk": "1.0.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7"
   }

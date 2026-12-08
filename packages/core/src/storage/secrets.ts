@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { SecretHandle, secretHandle } from "@agents-clock/extension-sdk";
+import { SecretHandle, secretHandle } from "agent-cadence-sdk";
 
 export interface SecretStore {
   setSecret(name: string, value: string): SecretHandle;

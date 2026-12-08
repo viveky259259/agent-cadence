@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { CoreEventEnvelope } from "@agents-clock/extension-sdk";
+import { CoreEventEnvelope } from "agent-cadence-sdk";
 import { Clock } from "../clock.js";
 import { SqliteDb } from "../storage/db.js";
 import { SecretRedactor } from "../storage/secrets.js";

@@ -1,5 +1,5 @@
 {
-  "name": "@agents-clock/common-browser-reader",
+  "name": "@agent-cadence/common-browser-reader",
   "version": "1.0.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -7,7 +7,8 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@agents-clock/extension-sdk": "1.0.0",
+    "agent-cadence-sdk": "1.0.0",
     "cheerio": "^1.2.0"
-  }
+  },
+  "private": true
 }

@@ -16,7 +16,7 @@ import {
   TaskDependencySpec,
   TaskState,
   TaskSummaryView,
-} from "@agents-clock/extension-sdk";
+} from "agent-cadence-sdk";
 import { SqliteDb } from "./db.js";
 
 export interface TaskRecord {

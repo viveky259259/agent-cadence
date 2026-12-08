@@ -8,7 +8,7 @@ import {
   DEFAULT_AI_MODEL,
   ROUTINE_AI_MODEL,
   SchemaValidationError,
-} from "@agents-clock/core";
+} from "agent-cadence-core";
 import { createTestCore, extPath } from "../helpers.js";
 
 test("core.ai_run defaults to claude-opus-5-5, exposes only read-only tools, enforces budgets & schema, and logs transcripts", async () => {

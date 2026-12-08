@@ -7,7 +7,7 @@ import {
   CapabilityDeniedError,
   ExtensionCrashedError,
   ExtensionHangTimeoutError,
-} from "@agents-clock/core";
+} from "agent-cadence-core";
 import { createTestCore } from "../helpers.js";
 
 test("Misbehaving extensions (crash, hang, undeclared network, undeclared fs, live revoke) are contained and reported", async () => {
@@ -64,7 +64,7 @@ test("Misbehaving extensions (crash, hang, undeclared network, undeclared fs, li
     path.join(hostileDir, "index.mjs"),
     `import fs from "node:fs";
 import net from "node:net";
-import { defineExtension } from "@agents-clock/extension-sdk";
+import { defineExtension } from "agent-cadence-sdk";
 const manifest = JSON.parse(fs.readFileSync(new URL("./manifest.json", import.meta.url), "utf8"));
 export default defineExtension({
   manifest,

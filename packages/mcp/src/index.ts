@@ -10,8 +10,8 @@ import {
   QueueOverflowPolicy,
   ScheduleSpec,
   TaskState,
-} from "@agents-clock/extension-sdk";
-import { CoreService } from "@agents-clock/core";
+} from "agent-cadence-sdk";
+import { CoreService } from "agent-cadence-core";
 import { AutoRoutingMcpBackend, InProcessMcpBackend, McpBackend } from "./backend.js";
 
 export * from "./backend.js";
@@ -72,7 +72,7 @@ export function createAgentsClockMcpServer(
     : target;
 
   const server = new McpServer({
-    name: "agents-clock",
+    name: "agent-cadence",
     version: "1.0.0",
   });
 
@@ -650,7 +650,9 @@ const isDirectRun =
 
 if (isDirectRun) {
   const dataDir =
-    process.env.AGENTS_CLOCK_DATA_DIR || path.join(os.homedir(), ".agents-clock");
+    process.env.AGENT_CADENCE_DATA_DIR ||
+    process.env.AGENTS_CLOCK_DATA_DIR ||
+    path.join(os.homedir(), ".agent-cadence");
   const backend = new AutoRoutingMcpBackend(dataDir);
   const server = createAgentsClockMcpServer(backend);
   const transport = new StdioServerTransport();

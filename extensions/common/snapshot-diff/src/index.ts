@@ -4,7 +4,7 @@ import {
   SEVERITY_ORDER,
   Severity,
   defineExtension,
-} from "@agents-clock/extension-sdk";
+} from "agent-cadence-sdk";
 
 const manifest = JSON.parse(
   fs.readFileSync(new URL("../manifest.json", import.meta.url), "utf8")

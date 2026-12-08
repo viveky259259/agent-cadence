@@ -8,7 +8,7 @@ import {
   TaskDeadlineSpec,
   TaskDependencySpec,
   TaskState,
-} from "@agents-clock/extension-sdk";
+} from "agent-cadence-sdk";
 import {
   CoreService,
   CreateTaskInput,
@@ -20,7 +20,7 @@ import {
   RunStepRecord,
   TaskRecord,
   inspectExistingDaemon,
-} from "@agents-clock/core";
+} from "agent-cadence-core";
 
 export interface McpQueueSnapshot {
   maxConcurrentRuns: number;

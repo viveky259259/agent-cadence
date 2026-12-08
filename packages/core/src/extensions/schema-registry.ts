@@ -1,6 +1,6 @@
 import AjvPkg, { ValidateFunction } from "ajv";
 import addFormatsPkg from "ajv-formats";
-import { SchemaContribution } from "@agents-clock/extension-sdk";
+import { SchemaContribution } from "agent-cadence-sdk";
 
 type AjvConstructor = new (opts?: Record<string, unknown>) => {
   compile(schema: Record<string, unknown>): ValidateFunction;

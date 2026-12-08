@@ -9,9 +9,9 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import {
   DaemonSupervisor,
   generateLaunchdPlist,
-} from "@agents-clock/core";
-import { createAgentsClockMcpServer } from "@agents-clock/mcp";
-import { getUiAssetsDir } from "@agents-clock/ui";
+} from "agent-cadence-core";
+import { createAgentsClockMcpServer } from "agent-cadence-mcp";
+import { getUiAssetsDir } from "agent-cadence-ui";
 import { REPO_ROOT, createTestCore, extPath, installCommonExtensions } from "../helpers.js";
 
 test("CLI, Local Web UI, MCP server, and launchd plist work end-to-end", async () => {
@@ -135,7 +135,7 @@ test("CLI, Local Web UI, MCP server, and launchd plist work end-to-end", async (
       });
       const info = await sup.start();
       const html = await fetch(info.baseUrl + "/").then((r) => r.text());
-      assert.ok(html.includes("Agents Clock"));
+      assert.ok(html.includes("Agent Cadence"));
       const timeline = await fetch(info.baseUrl + "/api/v1/timeline").then((r) =>
         r.json() as Promise<{ upcoming: unknown[] }>
       );

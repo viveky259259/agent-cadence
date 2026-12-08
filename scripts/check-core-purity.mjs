@@ -6,7 +6,7 @@ const packagesDir = path.join(repoRoot, "packages");
 const forbiddenDomainRe =
   /\b(portal-rounds|bill-renewal|deploy-watch|offer\.status|offer\.tier|offer\.fee|mark_paid|rerun_pipeline|submit_decision)\b/i;
 const forbiddenImportRe =
-  /extensions\/(?:common|packs)|@agents-clock\/(?:common|pack)-/;
+  /extensions\/(?:common|packs)|@(?:agent-cadence|agents-clock)\/(?:common|pack)-/;
 
 function walk(dir) {
   const out = [];

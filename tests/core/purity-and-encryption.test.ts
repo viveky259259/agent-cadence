@@ -30,7 +30,7 @@ test("Core & packages contain zero references to reference packs or domain conce
       `Forbidden domain/pack reference found in ${file}`
     );
     assert.equal(
-      /extensions\/(?:common|packs)|@agents-clock\/(?:common|pack)-/.test(content),
+      /extensions\/(?:common|packs)|@(?:agent-cadence|agents-clock)\/(?:common|pack)-/.test(content),
       false,
       `Forbidden import from extensions/ found in ${file}`
     );

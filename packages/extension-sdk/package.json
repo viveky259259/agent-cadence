@@ -1,19 +1,19 @@
 {
-  "name": "@agents-clock/extension-sdk",
+  "name": "agent-cadence-sdk",
   "version": "1.0.0",
-  "description": "Public contracts, worker runtime, and sandbox bootstrap for Agents Clock extensions",
+  "description": "Public contracts, worker runtime, and sandbox bootstrap for Agent Cadence extensions",
   "license": "MIT",
   "engines": {
     "node": ">=26.0.0"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/viveky259259/agents-clock.git",
+    "url": "git+https://github.com/viveky259259/agent-cadence.git",
     "directory": "packages/extension-sdk"
   },
-  "homepage": "https://github.com/viveky259259/agents-clock#readme",
+  "homepage": "https://github.com/viveky259259/agent-cadence#readme",
   "bugs": {
-    "url": "https://github.com/viveky259259/agents-clock/issues"
+    "url": "https://github.com/viveky259259/agent-cadence/issues"
   },
   "publishConfig": {
     "access": "public"

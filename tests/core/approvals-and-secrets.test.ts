@@ -6,7 +6,7 @@ import {
   ApprovalRequiredError,
   MacOSKeychainSecretStore,
   SecretRedactor,
-} from "@agents-clock/core";
+} from "agent-cadence-core";
 import { createTestCore } from "../helpers.js";
 
 test("Outside-effect actions never run without logged human approval and input hash verification", async () => {
@@ -44,7 +44,7 @@ test("Outside-effect actions never run without logged human approval and input h
   fs.writeFileSync(
     path.join(extDir, "index.mjs"),
     `import fs from "node:fs";
-import { defineExtension } from "@agents-clock/extension-sdk";
+import { defineExtension } from "agent-cadence-sdk";
 const manifest = JSON.parse(fs.readFileSync(new URL("./manifest.json", import.meta.url), "utf8"));
 export default defineExtension({
   manifest,

@@ -1,5 +1,5 @@
 {
-  "name": "@agents-clock/common-webhook",
+  "name": "@agent-cadence/common-webhook",
   "version": "1.0.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -7,6 +7,7 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@agents-clock/extension-sdk": "1.0.0"
-  }
+    "agent-cadence-sdk": "1.0.0"
+  },
+  "private": true
 }

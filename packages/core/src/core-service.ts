@@ -16,7 +16,7 @@ import {
   TaskDependencySpec,
   TaskState,
   UiPanelView,
-} from "@agents-clock/extension-sdk";
+} from "agent-cadence-sdk";
 import { AiAgentBackend, AiRunner, createDefaultAiBackend } from "./ai/ai-runner.js";
 import { Clock, SystemClock } from "./clock.js";
 import { ApprovalsEngine } from "./engine/approvals.js";

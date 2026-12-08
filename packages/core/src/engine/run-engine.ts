@@ -7,7 +7,7 @@ import {
   ScheduleSpec,
   Severity,
   StepResult,
-} from "@agents-clock/extension-sdk";
+} from "agent-cadence-sdk";
 import { AiRunner } from "../ai/ai-runner.js";
 import { Clock } from "../clock.js";
 import { EventBus } from "../events/event-bus.js";

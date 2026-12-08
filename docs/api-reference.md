@@ -38,7 +38,7 @@
 - `GET /api/v1/audit` / `GET /api/v1/audit/verify` — Query and hash-verify append-only audit chain.
 - `GET /api/v1/events/stream` — Server-Sent Events stream of live core events.
 
-## 2. CLI (`agents-clock`)
+## 2. CLI (`agent-cadence`)
 
 Global flags: `--data-dir <dir>`, `--json`.
 
@@ -61,7 +61,7 @@ Global flags: `--data-dir <dir>`, `--json`.
 - `daemon start [--port <p>] | stop | status | launchd-plist`
 - `mcp-config`
 
-## 3. MCP Server (`@agents-clock/mcp`)
+## 3. MCP Server (`agent-cadence-mcp`)
 
 Runs over stdio with `AutoRoutingMcpBackend` (routes over HTTP when the daemon is live, or runs against a local `CoreService` with automatic recovery when offline and closes its local SQLite handle before switching). Intentionally omits `approve_proposal` / `reject_proposal` so outside effects remain strictly human-approved via CLI/UI.
 
@@ -93,7 +93,7 @@ Prompts (2):
 - `triage_attention_queue`
 - `schedule_task_with_context`
 
-## 4. Extension SDK (`@agents-clock/extension-sdk`)
+## 4. Extension SDK (`agent-cadence-sdk`)
 
 - `CORE_EXTENSION_API_VERSION = "1.0.0"`
 - `defineExtension(def)`

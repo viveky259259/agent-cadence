@@ -13,7 +13,7 @@ import {
   ProposedActionInput,
   Severity,
   StepResult,
-} from "@agents-clock/extension-sdk";
+} from "agent-cadence-sdk";
 import { Clock } from "../clock.js";
 import { ExtensionHost } from "../extensions/extension-host.js";
 import { SchemaRegistry } from "../extensions/schema-registry.js";

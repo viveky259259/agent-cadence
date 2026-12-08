@@ -7,7 +7,7 @@ The core owns **only** domain-neutral orchestration, durability, timing, and sec
 - **Execution & state:** Versioned opaque `ContextBundle`s, durable `RunEngine` queues with retries/backoff/timeouts/idempotency/concurrency limits, structured `StepResult`s, and the escalation/acknowledgement/quiet-hours state machine.
 - **Safety boundaries:** Encrypted SQLite storage (`better-sqlite3-multiple-ciphers` ChaCha20), append-only hash-chained `audit_log` + `ai_transcripts` protected by SQLite `BEFORE UPDATE`/`BEFORE DELETE` triggers, macOS Keychain secret handles with automatic output redaction, `core.ai_run` read-only sandboxing, and **double-locked approval enforcement**.
 
-Extensions own **everything domain-shaped**: how external events are parsed (`email.inbound_rule`, `webhook.inbound`, `file.watch`), how external context is fetched (`browser.read`, `file.read_structured`), what constitutes a regression or threshold violation (`snapshot.diff`, `portal.regression_check`, `billing.due_check`, `ops.pipeline_status_check`), what outside-effect actions exist (`portal.submit_decision`, `billing.mark_paid`, `ops.rerun_pipeline`), and how task history should be visualized (`UiPanelView` data structures rendered generically by `@agents-clock/ui`).
+Extensions own **everything domain-shaped**: how external events are parsed (`email.inbound_rule`, `webhook.inbound`, `file.watch`), how external context is fetched (`browser.read`, `file.read_structured`), what constitutes a regression or threshold violation (`snapshot.diff`, `portal.regression_check`, `billing.due_check`, `ops.pipeline_status_check`), what outside-effect actions exist (`portal.submit_decision`, `billing.mark_paid`, `ops.rerun_pipeline`), and how task history should be visualized (`UiPanelView` data structures rendered generically by `agent-cadence-ui`).
 
 ## 2. Out-of-Process Isolation & Capability Enforcement
 
@@ -28,7 +28,7 @@ Extensions own **everything domain-shaped**: how external events are parsed (`em
 ## 4. Declarative UI Panels vs Arbitrary Code Injection
 
 - **Choice:** Extension UI panels return structured `UiPanelView` JSON (`metric_strip`, `table`, `timeline`, `kv_list`, `bar_chart`, `callout`) rather than raw HTML or JavaScript bundles.
-- **Why:** The local web UI renders any extension's panel safely with `textContent` DOM nodes (zero XSS surface, zero bundle toolchain required for packs, and zero domain components in `@agents-clock/ui`).
+- **Why:** The local web UI renders any extension's panel safely with `textContent` DOM nodes (zero XSS surface, zero bundle toolchain required for packs, and zero domain components in `agent-cadence-ui`).
 - **Trade-off:** Panels are constrained to the supported generic visual primitives rather than bespoke custom canvases.
 
 ## 5. Schedule Math & Sleep Catch-Up

@@ -28,7 +28,7 @@ import {
   isJsonRpcNotification,
   isJsonRpcRequest,
   isJsonRpcResponse,
-} from "@agents-clock/extension-sdk";
+} from "agent-cadence-sdk";
 import { Clock } from "../clock.js";
 import { EventBus } from "../events/event-bus.js";
 import { AuditLog } from "../storage/audit.js";
@@ -233,8 +233,7 @@ export class ExtensionHost {
     this.sdkRuntimePkgDir = path.join(
       this.runtimeDir,
       "node_modules",
-      "@agents-clock",
-      "extension-sdk"
+      "agent-cadence-sdk"
     );
     this.dataSinkDir = path.join(this.dataDir, "test-sinks");
 
@@ -252,7 +251,7 @@ export class ExtensionHost {
   }
 
   private locateNodeModulesWith(pkgName: string): string | null {
-    const sdkEntry = require.resolve("@agents-clock/extension-sdk/package.json");
+    const sdkEntry = require.resolve("agent-cadence-sdk/package.json");
     let cursor = path.dirname(sdkEntry);
     for (let i = 0; i < 8; i++) {
       const candidate = path.join(cursor, "node_modules");
@@ -267,7 +266,7 @@ export class ExtensionHost {
   }
 
   private syncSdkRuntime(): void {
-    const sdkPkgJson = require.resolve("@agents-clock/extension-sdk/package.json");
+    const sdkPkgJson = require.resolve("agent-cadence-sdk/package.json");
     const sdkSrcRoot = path.dirname(sdkPkgJson);
     fs.rmSync(this.sdkRuntimePkgDir, { recursive: true, force: true });
     fs.mkdirSync(this.sdkRuntimePkgDir, { recursive: true });
@@ -284,7 +283,14 @@ export class ExtensionHost {
       const runtimeNm = path.join(this.runtimeDir, "node_modules");
       fs.mkdirSync(runtimeNm, { recursive: true });
       for (const entry of fs.readdirSync(this.workspaceNodeModulesDir)) {
-        if (entry === "@agents-clock" || entry.startsWith(".")) continue;
+        if (
+          entry === "@agent-cadence" ||
+          entry === "@agents-clock" ||
+          entry.startsWith("agent-cadence") ||
+          entry.startsWith(".")
+        ) {
+          continue;
+        }
         const target = path.join(this.workspaceNodeModulesDir, entry);
         const linkPath = path.join(runtimeNm, entry);
         try {

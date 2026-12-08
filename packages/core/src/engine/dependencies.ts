@@ -1,4 +1,4 @@
-import { TaskDependencySpec } from "@agents-clock/extension-sdk";
+import { TaskDependencySpec } from "agent-cadence-sdk";
 import { EventBus } from "../events/event-bus.js";
 import { AuditLog } from "../storage/audit.js";
 import { SqliteDb, SqliteStatement } from "../storage/db.js";

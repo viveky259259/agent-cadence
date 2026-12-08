@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { CronExpressionParser } from "cron-parser";
 import rrulePkg from "rrule";
-import { CatchUpPolicy, ScheduleSpec } from "@agents-clock/extension-sdk";
+import { CatchUpPolicy, ScheduleSpec } from "agent-cadence-sdk";
 import { AuditLog } from "../storage/audit.js";
 import { SqliteDb, SqliteStatement } from "../storage/db.js";
 import { TaskRecord } from "../storage/repositories.js";

@@ -5,7 +5,7 @@ import test from "node:test";
 import {
   DaemonAlreadyRunningError,
   DaemonSupervisor,
-} from "@agents-clock/core";
+} from "agent-cadence-core";
 import { createTestCore, extPath, installCommonExtensions } from "../helpers.js";
 
 test("Daemon exclusive lock prevents split-brain startup and cleans up stale PID locks after crash", async () => {
@@ -104,7 +104,7 @@ test("Crash recovery handles idempotent step skip, poison-pill abortion, orphane
   fs.writeFileSync(
     path.join(extDir, "index.mjs"),
     `import fs from "node:fs";
-import { defineExtension } from "@agents-clock/extension-sdk";
+import { defineExtension } from "agent-cadence-sdk";
 const manifest = JSON.parse(fs.readFileSync(new URL("./manifest.json", import.meta.url), "utf8"));
 export default defineExtension({
   manifest,
@@ -307,7 +307,7 @@ test("Graceful DaemonSupervisor.stop drains in-flight slow run and preserves que
   fs.writeFileSync(
     path.join(extDir, "index.mjs"),
     `import fs from "node:fs";
-import { defineExtension } from "@agents-clock/extension-sdk";
+import { defineExtension } from "agent-cadence-sdk";
 const manifest = JSON.parse(fs.readFileSync(new URL("./manifest.json", import.meta.url), "utf8"));
 export default defineExtension({
   manifest,

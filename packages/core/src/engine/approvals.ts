@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { ProposedActionInput, StepResult } from "@agents-clock/extension-sdk";
+import { ProposedActionInput, StepResult } from "agent-cadence-sdk";
 import { Clock } from "../clock.js";
 import { EventBus } from "../events/event-bus.js";
 import { ExtensionHost } from "../extensions/extension-host.js";

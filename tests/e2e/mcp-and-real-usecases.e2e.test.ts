@@ -14,8 +14,8 @@ import {
   DeterministicLocalAiBackend,
   EncryptedVaultSecretStore,
   SecretRedactor,
-} from "@agents-clock/core";
-import { AutoRoutingMcpBackend, createAgentsClockMcpServer } from "@agents-clock/mcp";
+} from "agent-cadence-core";
+import { AutoRoutingMcpBackend, createAgentsClockMcpServer } from "agent-cadence-mcp";
 import { REPO_ROOT, extPath, installCommonExtensions } from "../helpers.js";
 
 test("MCP AutoRoutingMcpBackend works offline, switches to live daemon, handles HMAC webhooks, resilient file/maildir watchers, restart recovery, and human-only approvals", async () => {
@@ -269,15 +269,16 @@ test("MCP AutoRoutingMcpBackend works offline, switches to live daemon, handles 
     assert.equal(backOnline.isError, false);
     assert.equal(backend.getActiveMode(), "http");
 
-    // 4. Verify `agents-clock mcp-config` CLI outputs valid MCP config JSON
+    // 4. Verify `agent-cadence mcp-config` CLI outputs valid MCP config JSON
     const cliBin = path.join(REPO_ROOT, "packages/cli/dist/index.js");
     const mcpCfgOut = JSON.parse(
       execFileSync(process.execPath, [cliBin, "--data-dir", dataDir, "mcp-config"], {
         encoding: "utf8",
       })
-    ) as { mcpServers: { "agents-clock": { command: string; args: string[]; env: Record<string, string> } } };
-    assert.equal(mcpCfgOut.mcpServers["agents-clock"].env.AGENTS_CLOCK_DATA_DIR, dataDir);
-    assert.ok(mcpCfgOut.mcpServers["agents-clock"].args[0].endsWith("mcp/dist/index.js"));
+    ) as { mcpServers: { "agent-cadence": { command: string; args: string[]; env: Record<string, string> } } };
+    assert.equal(mcpCfgOut.mcpServers["agent-cadence"].env.AGENT_CADENCE_DATA_DIR, dataDir);
+    assert.equal(mcpCfgOut.mcpServers["agent-cadence"].env.AGENTS_CLOCK_DATA_DIR, dataDir);
+    assert.ok(mcpCfgOut.mcpServers["agent-cadence"].args[0].endsWith("mcp/dist/index.js"));
   } finally {
     if (prevVaultEnv === undefined) delete process.env.AGENTS_CLOCK_VAULT_KEY;
     else process.env.AGENTS_CLOCK_VAULT_KEY = prevVaultEnv;

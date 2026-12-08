@@ -1,5 +1,5 @@
 import * as chrono from "chrono-node";
-import { ScheduleSpec } from "@agents-clock/extension-sdk";
+import { ScheduleSpec } from "agent-cadence-sdk";
 
 const WEEKDAY_MAP: Record<string, string> = {
   sun: "SU",

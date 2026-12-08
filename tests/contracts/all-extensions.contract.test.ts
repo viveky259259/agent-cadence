@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { runExtensionContractSuite } from "@agents-clock/contract-test-kit";
-import { IncompatibleApiVersionError } from "@agents-clock/extension-sdk";
+import { runExtensionContractSuite } from "agent-cadence-test-kit";
+import { IncompatibleApiVersionError } from "agent-cadence-sdk";
 import { createTestCore, extPath } from "../helpers.js";
 
 const ALL_EXTENSIONS = [

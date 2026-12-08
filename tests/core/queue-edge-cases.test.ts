@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { QueueFullError } from "@agents-clock/core";
+import { QueueFullError } from "agent-cadence-core";
 import { createTestCore } from "../helpers.js";
 
 function writeSlowWorkerExt(dir: string, logFile: string): void {
@@ -35,7 +35,7 @@ function writeSlowWorkerExt(dir: string, logFile: string): void {
   fs.writeFileSync(
     path.join(dir, "index.mjs"),
     `import fs from "node:fs";
-import { defineExtension } from "@agents-clock/extension-sdk";
+import { defineExtension } from "agent-cadence-sdk";
 const manifest = JSON.parse(fs.readFileSync(new URL("./manifest.json", import.meta.url), "utf8"));
 export default defineExtension({
   manifest,

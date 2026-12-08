@@ -5,8 +5,8 @@ import {
   computeNextOccurrenceAfter,
   computeOccurrencesInWindow,
   parseNaturalSchedule,
-} from "@agents-clock/core";
-import { ScheduleSpec } from "@agents-clock/extension-sdk";
+} from "agent-cadence-core";
+import { ScheduleSpec } from "agent-cadence-sdk";
 import { createTestCore } from "../helpers.js";
 
 const ZONES = [

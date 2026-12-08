@@ -5,7 +5,7 @@ import {
   QuietHoursSpec,
   SEVERITY_ORDER,
   Severity,
-} from "@agents-clock/extension-sdk";
+} from "agent-cadence-sdk";
 import { Clock } from "../clock.js";
 import { EventBus } from "../events/event-bus.js";
 import { ExtensionHost } from "../extensions/extension-host.js";

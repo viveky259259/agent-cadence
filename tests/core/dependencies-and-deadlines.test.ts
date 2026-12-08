@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CyclicDependencyError } from "@agents-clock/core";
+import { CyclicDependencyError } from "agent-cadence-core";
 import { createTestCore } from "../helpers.js";
 
 test("Dependencies enforce B-after-A ordering, reject cycles, and deadlines emit countdown + missed events", async () => {

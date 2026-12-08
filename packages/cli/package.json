@@ -1,19 +1,19 @@
 {
-  "name": "@agents-clock/cli",
+  "name": "agent-cadence",
   "version": "1.0.0",
-  "description": "Command-line interface and daemon launcher for Agents Clock",
+  "description": "Command-line interface and daemon launcher for Agent Cadence",
   "license": "MIT",
   "engines": {
     "node": ">=26.0.0"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/viveky259259/agents-clock.git",
+    "url": "git+https://github.com/viveky259259/agent-cadence.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://github.com/viveky259259/agents-clock#readme",
+  "homepage": "https://github.com/viveky259259/agent-cadence#readme",
   "bugs": {
-    "url": "https://github.com/viveky259259/agents-clock/issues"
+    "url": "https://github.com/viveky259259/agent-cadence/issues"
   },
   "publishConfig": {
     "access": "public"
@@ -25,16 +25,16 @@
     "dist"
   ],
   "bin": {
-    "agents-clock": "dist/index.js"
+    "agent-cadence": "dist/index.js"
   },
   "scripts": {
     "build": "tsc -b"
   },
   "dependencies": {
-    "@agents-clock/core": "1.0.0",
-    "@agents-clock/extension-sdk": "1.0.0",
-    "@agents-clock/mcp": "1.0.0",
-    "@agents-clock/ui": "1.0.0",
+    "agent-cadence-core": "1.0.0",
+    "agent-cadence-sdk": "1.0.0",
+    "agent-cadence-mcp": "1.0.0",
+    "agent-cadence-ui": "1.0.0",
     "commander": "^15.1.0"
   }
 }

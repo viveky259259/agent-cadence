@@ -8,14 +8,14 @@ import {
   ExtensionManifest,
   UiPanelView,
   assertCompatibleManifest,
-} from "@agents-clock/extension-sdk";
+} from "agent-cadence-sdk";
 import {
   CoreService,
   DeterministicLocalAiBackend,
   EncryptedVaultSecretStore,
   ManualSimulatedClock,
   SecretRedactor,
-} from "@agents-clock/core";
+} from "agent-cadence-core";
 
 type AjvCtorType = new (opts?: Record<string, unknown>) => {
   compile(schema: Record<string, unknown>): unknown;

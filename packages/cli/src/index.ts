@@ -5,18 +5,22 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Command } from "commander";
-import { CapabilitySpec } from "@agents-clock/extension-sdk";
+import { CapabilitySpec } from "agent-cadence-sdk";
 import {
   CoreService,
   DaemonInfo,
   DaemonSupervisor,
   generateLaunchdPlist,
   inspectExistingDaemon,
-} from "@agents-clock/core";
-import { getUiAssetsDir } from "@agents-clock/ui";
+} from "agent-cadence-core";
+import { getUiAssetsDir } from "agent-cadence-ui";
 
 function defaultDataDir(): string {
-  return process.env.AGENTS_CLOCK_DATA_DIR || path.join(os.homedir(), ".agents-clock");
+  return (
+    process.env.AGENT_CADENCE_DATA_DIR ||
+    process.env.AGENTS_CLOCK_DATA_DIR ||
+    path.join(os.homedir(), ".agent-cadence")
+  );
 }
 
 function collectList(val: string, prev: string[]): string[] {
@@ -108,7 +112,7 @@ function parseCapabilitiesFlags(opts: {
 export function buildCliProgram(): Command {
   const program = new Command();
   program
-    .name("agents-clock")
+    .name("agent-cadence")
     .description("General local-first task-and-timing engine with pluggable use cases")
     .version("1.0.0")
     .option("--data-dir <dir>", "Data directory path", defaultDataDir())
@@ -468,7 +472,7 @@ export function buildCliProgram(): Command {
             {
               id: `${cmdOpts.id}.default`,
               name: cmdOpts.name,
-              description: "Template created with agents-clock templates scaffold",
+              description: "Template created with agent-cadence templates scaffold",
               schedules: [{ kind: "cron", expr: "0 9 * * *", timezone: "UTC" }],
               contextSources: [{ sourceId: "browser.read", config: {} }],
               pipeline: [
@@ -670,7 +674,7 @@ export function buildCliProgram(): Command {
 
   program
     .command("mcp-config")
-    .description("Print ready-to-paste MCP client configuration JSON for agents-clock")
+    .description("Print ready-to-paste MCP client configuration JSON for agent-cadence")
     .action(() => {
       const { dataDir } = getOpts();
       let mcpEntry = path.resolve(
@@ -680,17 +684,18 @@ export function buildCliProgram(): Command {
       if (!fs.existsSync(mcpEntry)) {
         try {
           const req = createRequire(import.meta.url);
-          mcpEntry = req.resolve("@agents-clock/mcp");
+          mcpEntry = req.resolve("agent-cadence-mcp");
         } catch {
           // Keep default monorepo relative path fallback
         }
       }
       const config = {
         mcpServers: {
-          "agents-clock": {
+          "agent-cadence": {
             command: process.execPath,
             args: [mcpEntry],
             env: {
+              AGENT_CADENCE_DATA_DIR: path.resolve(dataDir),
               AGENTS_CLOCK_DATA_DIR: path.resolve(dataDir),
             },
           },

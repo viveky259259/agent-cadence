@@ -1,19 +1,19 @@
 {
-  "name": "@agents-clock/core",
+  "name": "agent-cadence-core",
   "version": "1.0.0",
-  "description": "Use-case-agnostic scheduling, durable run queue, approval enforcement, and encrypted storage core for Agents Clock",
+  "description": "Use-case-agnostic scheduling, durable run queue, approval enforcement, and encrypted storage core for Agent Cadence",
   "license": "MIT",
   "engines": {
     "node": ">=26.0.0"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/viveky259259/agents-clock.git",
+    "url": "git+https://github.com/viveky259259/agent-cadence.git",
     "directory": "packages/core"
   },
-  "homepage": "https://github.com/viveky259259/agents-clock#readme",
+  "homepage": "https://github.com/viveky259259/agent-cadence#readme",
   "bugs": {
-    "url": "https://github.com/viveky259259/agents-clock/issues"
+    "url": "https://github.com/viveky259259/agent-cadence/issues"
   },
   "publishConfig": {
     "access": "public"
@@ -34,7 +34,7 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@agents-clock/extension-sdk": "1.0.0",
+    "agent-cadence-sdk": "1.0.0",
     "@anthropic-ai/claude-agent-sdk": "0.3.337",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",

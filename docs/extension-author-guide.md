@@ -1,6 +1,6 @@
 # Extension Author Guide
 
-Extensions extend `agents-clock` without touching `@agents-clock/core`. An extension can either be **template-only** (pure `manifest.json`, zero code) or include a **sandboxed Node worker** importing only `@agents-clock/extension-sdk`.
+Extensions extend `agent-cadence` without touching `agent-cadence-core`. An extension can either be **template-only** (pure `manifest.json`, zero code) or include a **sandboxed Node worker** importing only `agent-cadence-sdk`.
 
 ## 1. Package Layout & Manifest
 
@@ -31,7 +31,7 @@ Every extension lives in a directory containing `manifest.json`:
   - `outsideEffects`: `true` (required if any action has `hasOutsideEffects: true`)
   - `events`: `["run.finished", "result.critical"]` (or `["*"]`)
 
-Nothing is granted implicitly unless the user passes `--grant-requested` or runs `agents-clock ext grant`.
+Nothing is granted implicitly unless the user passes `--grant-requested` or runs `agent-cadence ext grant`.
 
 ## 2. Contribution Types
 
@@ -48,11 +48,11 @@ Nothing is granted implicitly unless the user passes `--grant-requested` or runs
 
 ## 3. Minimal "Hello" Extension
 
-See [examples/ext-hello](file:///Users/advait/Documents/Projects/agents-clock/examples/ext-hello/src/index.ts):
+See [examples/ext-hello](../examples/ext-hello/src/index.ts):
 
 ```ts
 import fs from "node:fs";
-import { ExtensionManifest, defineExtension } from "@agents-clock/extension-sdk";
+import { ExtensionManifest, defineExtension } from "agent-cadence-sdk";
 
 const manifest = JSON.parse(
   fs.readFileSync(new URL("../manifest.json", import.meta.url), "utf8")
@@ -78,16 +78,16 @@ export default defineExtension({
 
 If your use case only composes already-installed common extensions (such as `browser.read`, `snapshot.diff`, `core.ai_run`, `macos.notification`), omit `entrypoint` from `manifest.json` and include only `schemas` and `templates`. Core never spawns a worker subprocess for template-only packs.
 
-See [extensions/packs/release-notes-watch/manifest.json](file:///Users/advait/Documents/Projects/agents-clock/extensions/packs/release-notes-watch/manifest.json) for a full example, or scaffold one with:
+See [extensions/packs/release-notes-watch/manifest.json](../extensions/packs/release-notes-watch/manifest.json) for a full example, or scaffold one with:
 
 ```bash
-agents-clock templates scaffold ./my-pack --id pack.my-watch --name "My Watch"
+agent-cadence templates scaffold ./my-pack --id pack.my-watch --name "My Watch"
 ```
 
-## 5. Testing with `@agents-clock/contract-test-kit`
+## 5. Testing with `agent-cadence-test-kit`
 
 Validate manifest compatibility, JSON Schemas, outside-effect safety invariants, sandboxed worker startup/handshake, UI panel output, and clean uninstall:
 
 ```bash
-node packages/contract-test-kit/dist/cli.js ./examples/ext-hello
+npx agent-cadence-contract-test ./examples/ext-hello
 ```

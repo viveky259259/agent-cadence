@@ -22,7 +22,7 @@ node scripts/check-core-purity.mjs
 if [[ "$DRY_RUN" == "false" ]]; then
   echo "[3/3] Checking npm authentication..."
   if ! npm whoami >/dev/null 2>&1; then
-    echo "Error: Not authenticated with npm (run 'npm login' first, and ensure your account has publish rights for the @agents-clock scope)." >&2
+    echo "Error: Not authenticated with npm (run 'npm login' first)." >&2
     exit 1
   fi
 else

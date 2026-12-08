@@ -7,7 +7,7 @@ cd "$ROOT_DIR"
 export AGENTS_CLOCK_KEYCHAIN_MODE=vault
 export AGENTS_CLOCK_AI_BACKEND=mock
 
-echo "[1/6] Building @agents-clock/extension-sdk and @agents-clock/core standalone..."
+echo "[1/6] Building agent-cadence-sdk and agent-cadence-core standalone..."
 npm run build:core-only
 echo "OK"
 

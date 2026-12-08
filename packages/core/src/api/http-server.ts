@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import http, { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
-import { CoreEventEnvelope, TaskState } from "@agents-clock/extension-sdk";
+import { CoreEventEnvelope, TaskState } from "agent-cadence-sdk";
 import { CoreService } from "../core-service.js";
 import { QueueFullError } from "../engine/run-engine.js";
 

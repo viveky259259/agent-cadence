@@ -124,7 +124,181 @@ const sim = {
   signal: "Tracking nominal. Next pass cached in SQLite (2.01 ms idle sweep).",
   pending: null,
   audit: [],
+  liveRunning: true,
+  lastTickWallMs: 0,
 };
+
+// --- Live 60fps Hero Orbital Canvas (Concentric Arcs, Moving Satellites, Pinpoint Stars) ---
+function initHeroOrbitalCanvas() {
+  const canvas = document.getElementById("hero-orbital-canvas");
+  const heroStage = document.querySelector(".hero-stage");
+  const heroBg = document.querySelector(".hero-bg");
+  if (!canvas || !heroStage) return;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+
+  // Deterministic pinpoint star field (subtle, concentrated in upper-left void)
+  const stars = Array.from({ length: 48 }, (_, i) => {
+    const s1 = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+    const s2 = Math.sin(i * 269.5 + 183.3) * 43758.5453;
+    const s3 = Math.sin(i * 419.2 + 97.1) * 43758.5453;
+    return {
+      x: s1 - Math.floor(s1),
+      y: (s2 - Math.floor(s2)) * 0.78,
+      r: 0.55 + (s3 - Math.floor(s3)) * 0.85,
+      phase: (s3 - Math.floor(s3)) * Math.PI * 2,
+      speed: 0.4 + (s1 - Math.floor(s1)) * 0.9,
+    };
+  });
+
+  // 3 orbital bodies gliding along graceful planetary-limb arcs
+  const orbiters = [
+    {
+      radiusFactor: 0.62,
+      speed: 0.055,
+      phase: 3.65,
+      color: "232, 184, 109", // horizon gold
+      size: 2.6,
+      trailLen: 0.34,
+    },
+    {
+      radiusFactor: 0.72,
+      speed: 0.036,
+      phase: 4.18,
+      color: "137, 180, 232", // limb cerulean
+      size: 2.1,
+      trailLen: 0.28,
+    },
+    {
+      radiusFactor: 0.83,
+      speed: 0.024,
+      phase: 3.35,
+      color: "244, 247, 251", // starlight
+      size: 1.7,
+      trailLen: 0.22,
+    },
+  ];
+
+  function resize() {
+    const rect = heroStage.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = rect.width;
+    height = rect.height;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+
+  // Subtle pointer depth parallax on desktop
+  if (!reducedMotion && heroBg) {
+    heroStage.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const rect = heroStage.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      heroBg.style.setProperty("--parallax-x", `${(-nx * 14).toFixed(1)}px`);
+      heroBg.style.setProperty("--parallax-y", `${(-ny * 10).toFixed(1)}px`);
+    });
+    heroStage.addEventListener("pointerleave", () => {
+      heroBg.style.setProperty("--parallax-x", "0px");
+      heroBg.style.setProperty("--parallax-y", "0px");
+    });
+  }
+
+  let startTs = performance.now();
+
+  function drawFrame(nowTs) {
+    const t = reducedMotion ? 0 : (nowTs - startTs) / 1000;
+    ctx.clearRect(0, 0, width, height);
+
+    // 1. Subtle pinpoint stars
+    for (const st of stars) {
+      const alpha = 0.14 + 0.18 * (0.5 + 0.5 * Math.sin(t * st.speed + st.phase));
+      ctx.fillStyle = `rgba(244, 247, 251, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(st.x * width, st.y * height, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Center of planetary curvature sits below the lower-right edge of the hero
+    const cx = width * 0.98;
+    const cy = height * 1.48;
+    const baseR = Math.max(width, height) * 1.06;
+
+    // 2. Hairline concentric orbital tracks curving cleanly over the planet's limb
+    for (const orb of orbiters) {
+      const r = baseR * orb.radiusFactor;
+
+      ctx.save();
+      ctx.strokeStyle = `rgba(${orb.color}, 0.11)`;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 7]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, Math.PI * 1.0, Math.PI * 1.56);
+      ctx.stroke();
+      ctx.restore();
+
+      // Compute active orbiter angle sweeping smoothly across the visible arc [PI*1.04 .. PI*1.52]
+      const span = Math.PI * 0.48;
+      const startAngle = Math.PI * 1.04;
+      const progress = ((t * orb.speed + orb.phase) % 1 + 1) % 1;
+      const angle = startAngle + progress * span;
+
+      // Fading orbital wake arc behind the satellite
+      const trailStart = Math.max(startAngle, angle - orb.trailLen);
+      const segments = 24;
+      for (let s = 0; s < segments; s++) {
+        const a0 = trailStart + ((angle - trailStart) * s) / segments;
+        const a1 = trailStart + ((angle - trailStart) * (s + 1)) / segments;
+        const frac = (s + 1) / segments;
+        ctx.strokeStyle = `rgba(${orb.color}, ${(frac * frac * 0.55).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, a0, a1);
+        ctx.stroke();
+      }
+
+      // Orbiter beacon dot + soft halo
+      const ox = cx + r * Math.cos(angle);
+      const oy = cy + r * Math.sin(angle);
+
+      const glow = ctx.createRadialGradient(ox, oy, 0, ox, oy, orb.size * 6);
+      glow.addColorStop(0, `rgba(${orb.color}, 0.55)`);
+      glow.addColorStop(1, `rgba(${orb.color}, 0)`);
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(ox, oy, orb.size * 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = `rgba(${orb.color}, 0.98)`;
+      ctx.beginPath();
+      ctx.arc(ox, oy, orb.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (!reducedMotion && !document.hidden) {
+      requestAnimationFrame(drawFrame);
+    }
+  }
+
+  requestAnimationFrame(drawFrame);
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !reducedMotion) {
+      startTs = performance.now();
+      requestAnimationFrame(drawFrame);
+    }
+  });
+}
 
 function buildTrackSvg() {
   const ticksG = document.getElementById("track-ticks");
@@ -208,6 +382,7 @@ function updateTrackCursor() {
     if (ring) {
       ring.setAttribute("stroke", active ? "#E8B86D" : "#89B4E8");
       ring.setAttribute("opacity", active ? "0.75" : "0.25");
+      ring.classList.toggle("beacon-ring-active", active && (sim.status === "hold" || sim.liveRunning));
     }
     if (lbl) lbl.setAttribute("fill", active ? "#F4F7FB" : "#67768E");
   }
@@ -291,6 +466,13 @@ function renderSim() {
     lines.append(li);
   }
 
+  const liveBtn = document.getElementById("btn-toggle-live");
+  if (liveBtn) {
+    const active = sim.liveRunning && sim.status !== "hold";
+    liveBtn.textContent = active ? "Pause orbit" : "Resume orbit";
+    liveBtn.setAttribute("aria-pressed", String(active));
+  }
+
   const n = sim.audit.length;
   document.getElementById("audit-count").textContent =
     `Hash chain valid (${n} ${n === 1 ? "entry" : "entries"})`;
@@ -368,9 +550,33 @@ async function resetSim() {
   sim.status = "nominal";
   sim.pending = null;
   sim.audit = [];
+  sim.liveRunning = true;
   sim.signal = "Tracking nominal. Next pass cached in SQLite (2.01 ms idle sweep).";
   await appendAudit("daemon.started", "exclusive lock acquired, 3 passes armed");
   renderSim();
+}
+
+function toggleLiveOrbit() {
+  sim.liveRunning = !sim.liveRunning;
+  if (sim.liveRunning && sim.status === "hold") {
+    sim.pending = null;
+    sim.status = "nominal";
+  }
+  renderSim();
+}
+
+// Gentle real-time simulated clock drift (1 simulated minute every 2 seconds while nominal)
+function startLiveSimTicker() {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion) return;
+
+  setInterval(() => {
+    if (document.hidden || !sim.liveRunning || sim.status === "hold") return;
+    sim.nowMs += 30_000; // +30s simulated every 1s so the cursor visibly glides along the 24h orbit
+    const parts = getNyParts(sim.nowMs);
+    document.getElementById("sim-clock").textContent = parts.formatted;
+    updateTrackCursor();
+  }, 1000);
 }
 
 for (const btn of document.querySelectorAll("[data-orbit]")) {
@@ -379,6 +585,7 @@ for (const btn of document.querySelectorAll("[data-orbit]")) {
 document.getElementById("btn-advance-pass").addEventListener("click", () => void advanceToPass());
 document.getElementById("btn-sleep-8h").addEventListener("click", () => void simulateSleep8h());
 document.getElementById("btn-snooze-10m").addEventListener("click", () => void snooze10m());
+document.getElementById("btn-toggle-live").addEventListener("click", () => toggleLiveOrbit());
 document.getElementById("btn-reset-sim").addEventListener("click", () => void resetSim());
 document.getElementById("btn-authorize").addEventListener("click", () => void decideUplink(true));
 document.getElementById("btn-abort").addEventListener("click", () => void decideUplink(false));
@@ -513,6 +720,8 @@ for (const btn of document.querySelectorAll(".copy-btn")) {
 }
 
 // Init
+initHeroOrbitalCanvas();
 buildTrackSvg();
 selectPack("portal-rounds");
 void resetSim();
+startLiveSimTicker();

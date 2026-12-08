@@ -88,21 +88,44 @@ a {
 
 .hero-bg {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
   object-fit: cover;
   object-position: right bottom;
   pointer-events: none;
   user-select: none;
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) scale(1.02);
+  transition: transform 600ms var(--ease);
+  animation: horizon-drift 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes horizon-drift {
+  0% {
+    filter: brightness(0.98) contrast(1.02);
+  }
+  100% {
+    filter: brightness(1.06) contrast(1.05);
+  }
+}
+
+.hero-orbital-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .hero-vignette {
   position: absolute;
   inset: 0;
+  z-index: 3;
   background:
-    linear-gradient(to bottom, rgba(6, 9, 15, 0.38) 0%, rgba(6, 9, 15, 0.08) 40%, rgba(6, 9, 15, 0.88) 92%, #06090F 100%),
-    linear-gradient(to right, rgba(6, 9, 15, 0.72) 0%, rgba(6, 9, 15, 0.25) 55%, transparent 100%);
+    linear-gradient(to bottom, rgba(6, 9, 15, 0.36) 0%, rgba(6, 9, 15, 0.06) 40%, rgba(6, 9, 15, 0.88) 92%, #06090F 100%),
+    linear-gradient(to right, rgba(6, 9, 15, 0.72) 0%, rgba(6, 9, 15, 0.22) 55%, transparent 100%);
   pointer-events: none;
 }
 
@@ -166,6 +189,7 @@ a {
   line-height: 1.04;
   letter-spacing: -0.04em;
   color: var(--ink);
+  animation: hero-enter 760ms var(--ease) both;
 }
 
 .hero-lead {
@@ -175,6 +199,7 @@ a {
   line-height: 1.65;
   color: var(--ink-soft);
   max-width: 44ch;
+  animation: hero-enter 760ms var(--ease) 110ms both;
 }
 
 .hero-actions {
@@ -182,6 +207,18 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 24px;
+  animation: hero-enter 760ms var(--ease) 220ms both;
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .cmd-line {
@@ -245,6 +282,7 @@ a {
   padding-top: 24px;
   border-top: 1px solid var(--hairline);
   max-width: 780px;
+  animation: hero-enter 820ms var(--ease) 340ms both;
 }
 
 .metric-val {
@@ -312,14 +350,31 @@ a {
   border-radius: 50%;
   background: var(--aos-green);
   flex-shrink: 0;
+  box-shadow: 0 0 0 0 rgba(94, 234, 212, 0.55);
+  animation: beacon-breathe 2.4s ease-out infinite;
 }
 
 .live-dot.is-hold {
   background: var(--horizon-gold);
+  box-shadow: 0 0 0 0 rgba(232, 184, 109, 0.6);
+  animation: beacon-breathe-gold 1.6s ease-out infinite;
 }
 
 .live-dot.is-snooze {
   background: var(--limb-blue);
+  animation: none;
+}
+
+@keyframes beacon-breathe {
+  0% { box-shadow: 0 0 0 0 rgba(94, 234, 212, 0.5); }
+  70% { box-shadow: 0 0 0 8px rgba(94, 234, 212, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(94, 234, 212, 0); }
+}
+
+@keyframes beacon-breathe-gold {
+  0% { box-shadow: 0 0 0 0 rgba(232, 184, 109, 0.65); }
+  70% { box-shadow: 0 0 0 10px rgba(232, 184, 109, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(232, 184, 109, 0); }
 }
 
 .sim-clock {
@@ -430,6 +485,18 @@ a {
   cursor: pointer;
 }
 
+.beacon-ring-active {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbit-ping 2.2s var(--ease) infinite;
+}
+
+@keyframes orbit-ping {
+  0% { transform: scale(0.95); opacity: 0.78; }
+  70% { transform: scale(1.65); opacity: 0.08; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
 /* Open 2-Column Simulator Readout */
 .sim-readout {
   display: grid;
@@ -522,6 +589,18 @@ a {
 .approval-strip {
   border-left: 2px solid var(--horizon-gold);
   padding: 2px 0 2px 18px;
+  animation: strip-reveal 360ms var(--ease) both;
+}
+
+@keyframes strip-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .approval-strip-head {
@@ -617,6 +696,16 @@ a {
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
+}
+
+.audit-lines li:first-child {
+  color: var(--ink);
+  animation: audit-flash 420ms var(--ease) both;
+}
+
+@keyframes audit-flash {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .audit-hash {

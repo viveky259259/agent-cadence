@@ -1,29 +1,28 @@
 :root {
-  /* Phase 1 Design Genome — Human Reminder & Swiss Desk Clock */
-  --bg-desk: #F1F4F6;
-  --bg-recessed: #E3E9EF;
-  --bg-paper: #FFFFFF;
-  --ink-primary: #192231;
-  --ink-secondary: #475569;
-  --ink-muted: #5C6B7F;
-  --border-hairline: #CFD8E3;
-  --border-strong: #9BAAC0;
-  --signal-red: #D63324;
-  --signal-red-hover: #B6281B;
-  --signal-red-tint: #FEF2F2;
-  --ochre-ink: #8A4F00;
-  --ochre-bg: #FEF3C7;
-  --ochre-border: #EAB308;
-  --sage-ink: #14532D;
-  --sage-bg: #DCFCE7;
-  --sage-border: #22C55E;
-  --radius-sm: 4px;
+  /* Phase 1 Design Genome — Deep-Space Orbital Ephemeris & Flight Telemetry */
+  --bg-space: #0B1324;
+  --bg-observatory: #121E36;
+  --bg-recessed: #172542;
+  --border-hairline: #263A5E;
+  --border-strong: #375282;
+  --ink-starlight: #EEF3FA;
+  --ink-mist: #A7B8D4;
+  --ink-dim: #7F94B8;
+  --kapton-gold: #F0B429;
+  --kapton-gold-hover: #DDA11B;
+  --kapton-tint: rgba(240, 180, 41, 0.12);
+  --telemetry-cyan: #60A5FA;
+  --telemetry-cyan-tint: rgba(96, 165, 250, 0.14);
+  --aos-emerald: #34D399;
+  --aos-emerald-bg: rgba(52, 211, 153, 0.14);
+  --abort-coral: #F87171;
+  --abort-coral-bg: rgba(248, 113, 113, 0.14);
+  --radius-sm: 5px;
   --radius-md: 8px;
   --radius-lg: 12px;
-  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --ease-mechanical: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-object: 0 1px 2px rgba(25, 34, 49, 0.06), 0 12px 30px -12px rgba(25, 34, 49, 0.12);
+  --ease-orbital: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *, *::before, *::after {
@@ -31,16 +30,21 @@
 }
 
 html {
-  background-color: var(--bg-desk);
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E");
-  color: var(--ink-primary);
+  background-color: var(--bg-space);
+  color: var(--ink-starlight);
   font-family: var(--font-sans);
-  line-height: 1.55;
+  line-height: 1.56;
   -webkit-font-smoothing: antialiased;
 }
 
 body {
   margin: 0;
+  background-image:
+    radial-gradient(ellipse 75% 42% at 68% 0%, rgba(56, 102, 184, 0.18), transparent 65%),
+    radial-gradient(1px 1px at 14% 12%, rgba(238, 243, 250, 0.35), transparent),
+    radial-gradient(1px 1px at 82% 18%, rgba(238, 243, 250, 0.28), transparent),
+    radial-gradient(1px 1px at 42% 8%, rgba(238, 243, 250, 0.22), transparent);
+  background-repeat: no-repeat;
 }
 
 code, pre {
@@ -48,11 +52,11 @@ code, pre {
 }
 
 code {
-  font-size: 0.86em;
+  font-size: 0.85em;
   background: var(--bg-recessed);
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: var(--radius-sm);
-  color: var(--ink-primary);
+  color: #D7E5FA;
 }
 
 pre code {
@@ -62,7 +66,7 @@ pre code {
 }
 
 a {
-  color: var(--ink-primary);
+  color: var(--telemetry-cyan);
   text-decoration: none;
 }
 
@@ -71,7 +75,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--signal-red);
+  outline: 2px solid var(--kapton-gold);
   outline-offset: 2px;
 }
 
@@ -79,8 +83,9 @@ a:hover {
   position: absolute;
   left: -9999px;
   top: 8px;
-  background: var(--ink-primary);
-  color: #FFFFFF;
+  background: var(--kapton-gold);
+  color: var(--bg-space);
+  font-weight: 600;
   padding: 8px 14px;
   border-radius: var(--radius-sm);
   z-index: 100;
@@ -101,8 +106,8 @@ a:hover {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(241, 244, 246, 0.92);
-  backdrop-filter: blur(8px);
+  background: rgba(11, 19, 36, 0.88);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -118,7 +123,7 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--ink-primary);
+  color: var(--ink-starlight);
   font-weight: 600;
   font-size: 1rem;
   letter-spacing: -0.015em;
@@ -133,8 +138,8 @@ a:hover {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 500;
-  color: var(--ink-secondary);
-  background: var(--bg-paper);
+  color: var(--ink-mist);
+  background: var(--bg-observatory);
   border: 1px solid var(--border-hairline);
   padding: 2px 7px;
   border-radius: var(--radius-sm);
@@ -148,13 +153,13 @@ a:hover {
 }
 
 .site-nav a {
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
   font-weight: 500;
   padding: 6px 2px;
 }
 
 .site-nav a:hover {
-  color: var(--ink-primary);
+  color: var(--ink-starlight);
   text-decoration: none;
 }
 
@@ -162,8 +167,8 @@ a:hover {
   padding: 6px 12px !important;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background: var(--bg-paper);
-  color: var(--ink-primary) !important;
+  background: var(--bg-observatory);
+  color: var(--ink-starlight) !important;
 }
 
 /* Buttons */
@@ -181,26 +186,26 @@ a:hover {
   border: 1px solid transparent;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 140ms var(--ease-mechanical), border-color 140ms var(--ease-mechanical), color 140ms var(--ease-mechanical);
+  transition: background-color 140ms var(--ease-orbital), border-color 140ms var(--ease-orbital), color 140ms var(--ease-orbital);
 }
 
-.btn-primary {
-  background: var(--ink-primary);
-  color: #FFFFFF;
+.btn-gold {
+  background: var(--kapton-gold);
+  color: var(--bg-space);
 }
 
-.btn-primary:hover {
-  background: #27354C;
+.btn-gold:hover {
+  background: var(--kapton-gold-hover);
 }
 
-.btn-secondary {
-  background: var(--bg-paper);
-  color: var(--ink-primary);
+.btn-outline {
+  background: var(--bg-observatory);
+  color: var(--ink-starlight);
   border-color: var(--border-strong);
 }
 
-.btn-secondary:hover {
-  border-color: var(--ink-primary);
+.btn-outline:hover {
+  border-color: var(--ink-starlight);
   text-decoration: none;
 }
 
@@ -221,17 +226,17 @@ a:hover {
   margin: 8px 0 18px;
   font-size: clamp(2rem, 3.5vw, 2.8rem);
   line-height: 1.12;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.025em;
   font-weight: 700;
-  color: var(--ink-primary);
+  color: var(--ink-starlight);
   max-width: 17ch;
 }
 
 .hero-lead {
   margin: 0 0 26px;
-  font-size: 1.05rem;
+  font-size: 1.04rem;
   line-height: 1.62;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
   max-width: 50ch;
 }
 
@@ -246,7 +251,7 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--bg-paper);
+  background: var(--bg-observatory);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   padding: 4px 4px 4px 12px;
@@ -257,7 +262,7 @@ a:hover {
   background: none;
   padding: 0;
   font-size: 0.84rem;
-  color: var(--ink-primary);
+  color: var(--ink-starlight);
   white-space: nowrap;
   overflow-x: auto;
 }
@@ -265,256 +270,242 @@ a:hover {
 .hero-footnote {
   margin: 18px 0 0;
   font-size: 0.875rem;
-  color: var(--ink-muted);
+  color: var(--ink-dim);
   max-width: 50ch;
 }
 
-/* Centerpiece: Tactile Desk Clock & Pinned Reminder Slip */
-.desk-instrument {
-  background: var(--bg-paper);
+/* Centerpiece: Interactive Orbital Ephemeris Console */
+.ephemeris-console {
+  background: var(--bg-observatory);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-object);
   overflow: hidden;
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.55);
 }
 
-.desk-header {
+.console-topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 12px 16px;
-  background: var(--ink-primary);
-  color: #F1F5F9;
+  background: #0E182D;
+  border-bottom: 1px solid var(--border-hairline);
 }
 
-.desk-time-readout {
+.console-clock-group {
   display: inline-flex;
   align-items: center;
   gap: 9px;
 }
 
-.desk-time-readout code {
+.console-clock-group code {
   background: none;
   padding: 0;
-  color: #FFFFFF;
+  color: var(--ink-starlight);
   font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
 }
 
-.desk-dot {
+.beacon-dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--sage-border);
+  background: var(--aos-emerald);
   flex-shrink: 0;
 }
 
-.desk-dot.is-ringing {
-  background: var(--signal-red);
+.beacon-dot.is-hold {
+  background: var(--kapton-gold);
 }
 
-.desk-dot.is-snoozed {
-  background: var(--ochre-border);
+.beacon-dot.is-snooze {
+  background: var(--telemetry-cyan);
 }
 
-.desk-mode-label {
+.console-status-pill {
   font-family: var(--font-mono);
   font-size: 0.74rem;
-  color: #CBD5E1;
+  color: var(--ink-mist);
 }
 
-.desk-body {
+.console-main {
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-columns: 244px minmax(0, 1fr);
   gap: 20px;
   padding: 18px;
-  background: #FAFBFD;
   border-bottom: 1px solid var(--border-hairline);
   align-items: start;
 }
 
-/* Physical Clock Column */
-.clock-column {
+/* Orbital SVG Column */
+.orbit-column {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
 }
 
-.clock-housing {
-  width: 224px;
-  height: 224px;
+.orbit-frame {
+  width: 236px;
+  height: 236px;
   border-radius: 50%;
-  box-shadow: 0 8px 20px -8px rgba(25, 34, 49, 0.25);
 }
 
-.clock-housing.is-ringing {
-  animation: clock-ring 220ms var(--ease-mechanical) 3;
-}
-
-@keyframes clock-ring {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-2.2deg); }
-  75% { transform: rotate(2.2deg); }
-}
-
-.clock-svg {
+.orbit-svg {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-#hand-hour,
-#hand-minute,
-#hand-second-group {
-  transform-origin: 130px 130px;
-  transition: transform 420ms var(--ease-mechanical);
+#mission-sweep,
+.sat-orbit-group {
+  transform-origin: 140px 140px;
+  transition: transform 520ms var(--ease-orbital);
 }
 
-.alarm-pin-btn {
+.sat-clickable {
   cursor: pointer;
 }
 
-.clock-pin-legend {
+.orbit-selector {
   display: flex;
   flex-direction: column;
   width: 100%;
   gap: 5px;
 }
 
-.pin-chip {
+.orbit-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   text-align: left;
   padding: 6px 10px;
-  background: var(--bg-paper);
-  color: var(--ink-secondary);
+  background: var(--bg-space);
+  color: var(--ink-mist);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
-.pin-chip:hover {
-  border-color: var(--ink-primary);
-  color: var(--ink-primary);
+.orbit-btn:hover {
+  border-color: var(--telemetry-cyan);
+  color: var(--ink-starlight);
 }
 
-.pin-chip.is-selected {
-  background: var(--ink-primary);
-  color: #FFFFFF;
-  border-color: var(--ink-primary);
+.orbit-btn.is-selected {
+  background: var(--bg-recessed);
+  color: var(--ink-starlight);
+  border-color: var(--kapton-gold);
 }
 
-/* Pinned Paper Reminder Slip */
-.slip-column {
+.orbit-ring-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ring-1 { background: var(--kapton-gold); }
+.ring-2 { background: var(--telemetry-cyan); }
+.ring-3 { background: var(--aos-emerald); }
+
+/* Active Telemetry Card */
+.telemetry-column {
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
 }
 
-.reminder-slip {
-  background: var(--bg-paper);
-  border: 1px solid var(--border-strong);
-  border-top: 3px solid var(--ink-primary);
+.telemetry-card {
+  background: var(--bg-space);
+  border: 1px solid var(--border-hairline);
+  border-top: 2px solid var(--telemetry-cyan);
   border-radius: var(--radius-md);
   padding: 14px 16px;
 }
 
-.reminder-slip.is-ringing {
-  border-top-color: var(--signal-red);
+.telemetry-card.is-hold {
+  border-top-color: var(--kapton-gold);
 }
 
-.reminder-slip.is-approved {
-  border-top-color: var(--sage-border);
+.telemetry-card.is-authorized {
+  border-top-color: var(--aos-emerald);
 }
 
-.slip-top {
+.telemetry-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   margin-bottom: 8px;
 }
 
-.slip-pin-hole {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1.5px solid var(--border-strong);
-  background: var(--bg-desk);
-  flex-shrink: 0;
-}
-
-.slip-time {
+.telemetry-window {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-muted);
+  color: var(--ink-dim);
 }
 
-.slip-badge {
-  margin-left: auto;
+.telemetry-badge {
   font-family: var(--font-mono);
   font-size: 0.73rem;
   font-weight: 500;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
   border: 1px solid transparent;
   white-space: nowrap;
 }
 
-.status-armed {
-  background: var(--bg-desk);
-  color: var(--ink-secondary);
-  border-color: var(--border-hairline);
+.state-nominal {
+  background: var(--telemetry-cyan-tint);
+  color: var(--telemetry-cyan);
+  border-color: rgba(96, 165, 250, 0.4);
 }
 
-.status-ringing {
-  background: var(--signal-red-tint);
-  color: var(--signal-red);
-  border-color: #FCA5A5;
+.state-hold {
+  background: var(--kapton-tint);
+  color: var(--kapton-gold);
+  border-color: rgba(240, 180, 41, 0.55);
 }
 
-.status-snoozed {
-  background: var(--ochre-bg);
-  color: var(--ochre-ink);
-  border-color: var(--ochre-border);
+.state-authorized {
+  background: var(--aos-emerald-bg);
+  color: var(--aos-emerald);
+  border-color: rgba(52, 211, 153, 0.45);
 }
 
-.status-approved {
-  background: var(--sage-bg);
-  color: var(--sage-ink);
-  border-color: var(--sage-border);
-}
-
-.slip-title {
+.telemetry-title {
   margin: 0 0 6px;
   font-size: 1rem;
   font-weight: 700;
-  color: var(--ink-primary);
+  color: var(--ink-starlight);
 }
 
-.slip-note {
+.telemetry-desc {
   margin: 0 0 12px;
   font-size: 0.875rem;
   line-height: 1.55;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
 }
 
-.slip-meta {
+.telemetry-specs {
   display: grid;
   grid-template-columns: 1fr;
   gap: 6px;
   padding: 10px 0;
-  border-top: 1px dashed var(--border-hairline);
-  border-bottom: 1px dashed var(--border-hairline);
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
   margin-bottom: 10px;
 }
 
-.slip-meta > div {
+.telemetry-specs > div {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -522,42 +513,27 @@ a:hover {
   gap: 6px;
 }
 
-.slip-meta-key {
+.spec-key {
   font-size: 0.78rem;
-  color: var(--ink-muted);
+  color: var(--ink-dim);
 }
 
-.slip-event-line {
+.telemetry-signal {
   margin: 0;
   font-size: 0.82rem;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
 }
 
-/* Physical Safety Latch Drawer */
-.safety-latch {
+/* Flight Director Uplink Hold */
+.uplink-hold {
   margin-top: 12px;
-  border: 1px solid #FCA5A5;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--signal-red-tint);
-}
-
-.latch-stripe {
-  height: 5px;
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--signal-red),
-    var(--signal-red) 8px,
-    #FFFFFF 8px,
-    #FFFFFF 14px
-  );
-}
-
-.latch-body {
   padding: 12px;
+  background: var(--kapton-tint);
+  border: 1px solid rgba(240, 180, 41, 0.55);
+  border-radius: var(--radius-sm);
 }
 
-.latch-head {
+.uplink-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -566,130 +542,131 @@ a:hover {
   margin-bottom: 6px;
 }
 
-.latch-head strong {
+.uplink-head strong {
   font-size: 0.86rem;
-  color: var(--signal-red);
+  color: var(--kapton-gold);
 }
 
-.latch-tag {
+.uplink-lock-note {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
 }
 
-.latch-desc {
+.uplink-summary {
   margin: 0 0 8px;
   font-size: 0.82rem;
-  color: var(--ink-primary);
+  color: var(--ink-starlight);
 }
 
-.latch-preview {
+.uplink-payload {
   margin: 0 0 8px;
   padding: 8px 10px;
-  background: var(--bg-paper);
+  background: var(--bg-space);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
   overflow-x: auto;
+  color: #D7E5FA;
 }
 
-.latch-hash {
+.uplink-checksum {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   font-size: 0.73rem;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
   margin-bottom: 10px;
 }
 
-.latch-hash code {
+.uplink-checksum code {
   word-break: break-all;
 }
 
-.latch-actions {
+.uplink-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.btn-latch-approve {
-  background: var(--signal-red);
-  color: #FFFFFF;
+.btn-gold-sm {
+  background: var(--kapton-gold);
+  color: var(--bg-space);
   font-size: 0.8125rem;
   padding: 7px 12px;
   min-height: 36px;
 }
 
-.btn-latch-approve:hover {
-  background: var(--signal-red-hover);
+.btn-gold-sm:hover {
+  background: var(--kapton-gold-hover);
 }
 
-.btn-latch-reject {
-  background: var(--bg-paper);
-  color: var(--ink-primary);
-  border-color: var(--border-strong);
+.btn-abort-sm {
+  background: var(--bg-space);
+  color: var(--abort-coral);
+  border-color: rgba(248, 113, 113, 0.55);
   font-size: 0.8125rem;
   padding: 7px 12px;
   min-height: 36px;
 }
 
-.btn-latch-reject:hover {
-  border-color: var(--ink-primary);
+.btn-abort-sm:hover {
+  background: var(--abort-coral-bg);
 }
 
-/* Tactile Clock Controls */
-.desk-controls {
+/* Mission Controls */
+.mission-controls {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.btn-clock-primary {
-  background: var(--signal-red);
-  color: #FFFFFF;
+.btn-ctrl-primary {
+  background: var(--kapton-gold);
+  color: var(--bg-space);
   font-size: 0.8rem;
   padding: 7px 11px;
   min-height: 36px;
 }
 
-.btn-clock-primary:hover {
-  background: var(--signal-red-hover);
+.btn-ctrl-primary:hover {
+  background: var(--kapton-gold-hover);
 }
 
-.btn-clock {
-  background: var(--bg-paper);
-  color: var(--ink-primary);
+.btn-ctrl {
+  background: var(--bg-space);
+  color: var(--ink-starlight);
   border-color: var(--border-strong);
   font-size: 0.8rem;
   padding: 7px 10px;
   min-height: 36px;
 }
 
-.btn-clock:hover {
-  border-color: var(--ink-primary);
+.btn-ctrl:hover {
+  border-color: var(--telemetry-cyan);
 }
 
-.btn-clock-ghost {
+.btn-ctrl-ghost {
   background: transparent;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
   border-color: var(--border-hairline);
   font-size: 0.8rem;
   padding: 7px 10px;
   min-height: 36px;
 }
 
-.btn-clock-ghost:hover {
-  color: var(--ink-primary);
+.btn-ctrl-ghost:hover {
+  color: var(--ink-starlight);
   border-color: var(--border-strong);
 }
 
-/* Paper Audit Tape */
-.audit-tape {
+/* Mission Event Log */
+.mission-log {
   padding: 12px 16px;
-  background: var(--bg-desk);
+  background: #0D172B;
 }
 
-.audit-tape-head {
+.mission-log-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -699,14 +676,14 @@ a:hover {
   margin-bottom: 8px;
 }
 
-.audit-tape-count {
+.mission-log-verified {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 500;
-  color: var(--sage-ink);
+  color: var(--aos-emerald);
 }
 
-.audit-tape-list {
+.mission-log-list {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -717,7 +694,7 @@ a:hover {
   overflow-y: auto;
 }
 
-.audit-tape-item {
+.mission-log-item {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -726,24 +703,25 @@ a:hover {
   font-size: 0.73rem;
   font-variant-numeric: tabular-nums;
   padding: 5px 8px;
-  background: var(--bg-paper);
+  background: var(--bg-observatory);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
+  color: var(--ink-starlight);
 }
 
-.audit-tape-hash {
-  color: var(--ink-muted);
+.mission-log-hash {
+  color: var(--ink-dim);
   flex-shrink: 0;
 }
 
-/* Bands */
+/* Sections */
 .band {
   padding: 64px 0;
   border-bottom: 1px solid var(--border-hairline);
 }
 
-.band-muted {
-  background: var(--bg-recessed);
+.band-elevated {
+  background: #0E182D;
 }
 
 .section-intro {
@@ -755,72 +733,72 @@ a:hover {
   margin: 0 0 10px;
   font-size: clamp(1.5rem, 2.5vw, 2rem);
   line-height: 1.2;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.02em;
   font-weight: 700;
 }
 
 .section-intro p {
   margin: 0;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
   font-size: 1rem;
 }
 
-/* Section 2: Human <-> Engine Analogy Ledger */
-.analogy-ledger {
-  background: var(--bg-paper);
+/* Section 2: Orbital Ledger */
+.orbital-ledger {
+  background: var(--bg-observatory);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
 
-.analogy-row {
+.ledger-row {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   border-bottom: 1px solid var(--border-hairline);
 }
 
-.analogy-row:last-child {
+.ledger-row:last-child {
   border-bottom: none;
 }
 
-.analogy-human {
+.ledger-analogy {
   padding: 24px;
-  background: #FAFBFD;
+  background: var(--bg-space);
   border-right: 1px solid var(--border-hairline);
 }
 
-.analogy-human h3 {
+.ledger-analogy h3 {
   margin: 0 0 8px;
   font-size: 1.05rem;
   font-weight: 700;
 }
 
-.analogy-human p {
+.ledger-analogy p {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
   max-width: 48ch;
 }
 
-.analogy-engine {
+.ledger-core {
   padding: 24px;
 }
 
-.engine-label {
+.ledger-tag {
   font-size: 0.875rem;
   font-weight: 700;
-  color: var(--signal-red);
+  color: var(--kapton-gold);
   margin-bottom: 6px;
 }
 
-.analogy-engine p {
+.ledger-core p {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--ink-primary);
+  color: var(--ink-starlight);
   max-width: 56ch;
 }
 
-/* Section 3: Packs Deck */
+/* Section 3: Payload Bay */
 .pack-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -832,8 +810,8 @@ a:hover {
   font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--ink-secondary);
-  background: var(--bg-paper);
+  color: var(--ink-mist);
+  background: var(--bg-observatory);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   padding: 9px 14px;
@@ -841,31 +819,31 @@ a:hover {
 }
 
 .pack-tab:hover {
-  color: var(--ink-primary);
-  border-color: var(--ink-primary);
+  color: var(--ink-starlight);
+  border-color: var(--telemetry-cyan);
 }
 
 .pack-tab.is-active {
-  background: var(--ink-primary);
-  color: #FFFFFF;
-  border-color: var(--ink-primary);
+  background: var(--kapton-gold);
+  color: var(--bg-space);
+  border-color: var(--kapton-gold);
 }
 
-.pack-desk {
+.payload-bay {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  background: var(--bg-paper);
+  background: var(--bg-observatory);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
 
-.pack-detail-col {
+.bay-details {
   padding: 22px;
   border-right: 1px solid var(--border-hairline);
 }
 
-.pack-head {
+.bay-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -874,25 +852,25 @@ a:hover {
   margin-bottom: 6px;
 }
 
-.pack-head h3 {
+.bay-head h3 {
   margin: 0;
   font-size: 1.1rem;
 }
 
-.pack-kind {
+.bay-kind {
   margin: 0 0 12px;
   font-size: 0.82rem;
-  color: var(--ink-muted);
+  color: var(--ink-dim);
 }
 
-.pack-desc {
+.bay-desc {
   margin: 0 0 16px;
   font-size: 0.9375rem;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
   max-width: 56ch;
 }
 
-.pack-spec-row {
+.bay-spec-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -900,10 +878,10 @@ a:hover {
   margin-top: 10px;
 }
 
-.pack-spec-label {
+.bay-spec-label {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
 }
 
 .cap-list {
@@ -917,59 +895,59 @@ a:hover {
   font-size: 0.74rem;
   padding: 3px 8px;
   border-radius: var(--radius-sm);
-  background: var(--bg-desk);
+  background: var(--bg-space);
   border: 1px solid var(--border-hairline);
-  color: var(--ink-primary);
+  color: var(--ink-starlight);
 }
 
-.latch-code {
-  background: var(--signal-red-tint);
-  color: var(--signal-red);
-  border: 1px solid #FCA5A5;
+.gold-code {
+  background: var(--kapton-tint);
+  color: var(--kapton-gold);
+  border: 1px solid rgba(240, 180, 41, 0.5);
   padding: 3px 8px;
 }
 
-.pack-tools-col {
+.bay-sensors {
   padding: 22px;
-  background: #FAFBFD;
+  background: #0E182D;
 }
 
-.pack-tools-col h4 {
+.bay-sensors h4 {
   margin: 0 0 12px;
   font-size: 0.9rem;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
 }
 
-.tool-grid {
+.sensor-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 10px;
 }
 
-.tool-item {
+.sensor-item {
   padding: 10px;
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
-  background: var(--bg-paper);
-  opacity: 0.48;
-  transition: opacity 150ms var(--ease-mechanical), border-color 150ms var(--ease-mechanical);
+  background: var(--bg-space);
+  opacity: 0.45;
+  transition: opacity 150ms var(--ease-orbital), border-color 150ms var(--ease-orbital);
 }
 
-.tool-item.is-used {
+.sensor-item.is-used {
   opacity: 1;
-  border-color: var(--ink-primary);
-  box-shadow: inset 3px 0 0 var(--signal-red);
+  border-color: var(--telemetry-cyan);
+  box-shadow: inset 3px 0 0 var(--kapton-gold);
 }
 
-.tool-item code {
+.sensor-item code {
   display: inline-block;
   margin-bottom: 4px;
 }
 
-.tool-item span {
+.sensor-item span {
   display: block;
   font-size: 0.79rem;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
 }
 
 /* Section 4: Benchmarks */
@@ -981,7 +959,7 @@ a:hover {
 }
 
 .perf-table-card {
-  background: var(--bg-paper);
+  background: var(--bg-observatory);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   overflow-x: auto;
@@ -1003,10 +981,10 @@ a:hover {
 }
 
 .perf-table th {
-  background: #FAFBFD;
+  background: var(--bg-space);
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
 }
 
 .perf-table tbody tr:last-child td {
@@ -1014,7 +992,7 @@ a:hover {
 }
 
 .row-featured {
-  background: #FEF2F2;
+  background: var(--kapton-tint);
 }
 
 .bar-cell {
@@ -1027,7 +1005,7 @@ a:hover {
   display: inline-block;
   width: 56px;
   height: 7px;
-  background: var(--bg-recessed);
+  background: var(--bg-space);
   border-radius: 999px;
   overflow: hidden;
   flex-shrink: 0;
@@ -1036,52 +1014,53 @@ a:hover {
 .bar-fill {
   display: block;
   height: 100%;
-  background: var(--signal-red);
+  background: var(--kapton-gold);
 }
 
 .table-note {
   margin: 0;
   padding: 11px 12px;
   font-size: 0.8125rem;
-  color: var(--ink-secondary);
-  background: #FAFBFD;
+  color: var(--ink-mist);
+  background: var(--bg-space);
   border-top: 1px solid var(--border-hairline);
 }
 
-.resilience-card {
-  background: var(--bg-paper);
+.fault-card {
+  background: var(--bg-observatory);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   padding: 20px;
 }
 
-.resilience-card h3 {
+.fault-card h3 {
   margin: 0 0 14px;
   font-size: 1rem;
 }
 
-.resilience-list {
+.fault-list {
   margin: 0;
   display: flex;
   flex-direction: column;
   gap: 13px;
 }
 
-.resilience-list dt {
+.fault-list dt {
   font-size: 0.875rem;
   font-weight: 600;
+  color: var(--ink-starlight);
   margin-bottom: 3px;
 }
 
-.resilience-list dd {
+.fault-list dd {
   margin: 0;
   font-size: 0.84rem;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
 }
 
-/* Section 5: Code Workbench */
+/* Section 5: Ground Station Code Workbench */
 .code-workbench {
-  background: var(--bg-paper);
+  background: var(--bg-observatory);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -1094,7 +1073,7 @@ a:hover {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px;
-  background: #FAFBFD;
+  background: var(--bg-space);
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -1108,7 +1087,7 @@ a:hover {
   font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -1117,12 +1096,12 @@ a:hover {
 }
 
 .code-tab:hover {
-  color: var(--ink-primary);
+  color: var(--ink-starlight);
 }
 
 .code-tab.is-active {
-  background: var(--bg-paper);
-  color: var(--ink-primary);
+  background: var(--bg-recessed);
+  color: var(--kapton-gold);
   border-color: var(--border-strong);
 }
 
@@ -1133,21 +1112,22 @@ a:hover {
 .panel-caption {
   margin: 0 0 12px;
   font-size: 0.875rem;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
 }
 
 .code-panel pre {
   margin: 0;
   padding: 14px 16px;
-  background: var(--ink-primary);
-  color: #E2E8F0;
+  background: #070D1A;
+  color: #D7E5FA;
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
   overflow-x: auto;
   line-height: 1.55;
 }
 
 .code-panel pre code {
-  color: #E2E8F0;
+  color: #D7E5FA;
 }
 
 /* Footer */
@@ -1162,7 +1142,7 @@ a:hover {
   justify-content: space-between;
   gap: 16px;
   font-size: 0.875rem;
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
 }
 
 .footer-brand {
@@ -1182,18 +1162,18 @@ a:hover {
 }
 
 .footer-links a {
-  color: var(--ink-secondary);
+  color: var(--ink-mist);
 }
 
 .footer-links a:hover {
-  color: var(--ink-primary);
+  color: var(--ink-starlight);
 }
 
 /* Responsive */
 @media (max-width: 1080px) {
   .hero-grid,
   .perf-grid,
-  .pack-desk {
+  .payload-bay {
     grid-template-columns: 1fr;
   }
 
@@ -1201,7 +1181,7 @@ a:hover {
     max-width: none;
   }
 
-  .pack-detail-col {
+  .bay-details {
     border-right: none;
     border-bottom: 1px solid var(--border-hairline);
   }
@@ -1225,15 +1205,15 @@ a:hover {
     font-size: 0.84rem;
   }
 
-  .desk-body {
+  .console-main {
     grid-template-columns: 1fr;
   }
 
-  .analogy-row {
+  .ledger-row {
     grid-template-columns: 1fr;
   }
 
-  .analogy-human {
+  .ledger-analogy {
     border-right: none;
     border-bottom: 1px solid var(--border-hairline);
   }
@@ -1241,7 +1221,7 @@ a:hover {
   .btn,
   .pack-tab,
   .code-tab,
-  .pin-chip {
+  .orbit-btn {
     min-height: 44px;
   }
 

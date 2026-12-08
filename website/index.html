@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agent Cadence — Orbital timing and human uplink control for coding agents</title>
+  <title>Agent Cadence — Time, held in orbit</title>
   <meta
     name="description"
-    content="Local-first macOS scheduling and timing engine inspired by orbital mechanics: predictable passes across sleep blackouts, sandboxed payload packs, MCP routing, and a human Flight Director lock on outside effects."
+    content="A local-first macOS task-and-timing engine for coding agents. Keeps schedules across sleep, isolates extensions, and requires human approval before any outside effect."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles.css" />
@@ -19,559 +19,412 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="#">
-        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="9.5" stroke="#60A5FA" stroke-width="1.3" stroke-dasharray="2.5 2.5" />
-          <circle cx="12" cy="12" r="5.5" stroke="#EEF3FA" stroke-width="1.4" />
-          <circle cx="12" cy="12" r="2" fill="#F0B429" />
-          <circle cx="17.5" cy="6.8" r="2.1" fill="#F0B429" />
-        </svg>
-        <span class="brand-name">Agent Cadence</span>
-        <span class="version-pill">v1.0.0</span>
-      </a>
+  <!-- Full-Viewport Editorial Hero -->
+  <div class="hero-stage">
+    <img
+      class="hero-bg"
+      src="./hero-orbit.jpg"
+      alt=""
+      aria-hidden="true"
+      width="1920"
+      height="1080"
+    />
+    <div class="hero-vignette" aria-hidden="true"></div>
 
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="#orbital-map">Orbital model</a>
-        <a href="#packs">Payload packs</a>
-        <a href="#benchmarks">Telemetry</a>
-        <a href="#integrate">Ground station</a>
-        <a
-          class="nav-github"
-          href="https://github.com/viveky259259/agent-cadence"
-          target="_blank"
-          rel="noopener noreferrer"
-        >GitHub</a>
-      </nav>
-    </div>
-  </header>
-
-  <main id="main-content">
-    <!-- Hero: Orbital Ephemeris & Flight Director Console -->
-    <section class="hero-band">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <h1>Orbital timing for coding agents, with a human uplink lock.</h1>
-          <p class="hero-lead">
-            A deep-space ephemeris tracks every orbital pass without knowing what instruments ride
-            aboard. Agent Cadence brings that discipline to your Mac: predictable schedules across
-            timezones and sleep blackouts, sandboxed payload packs, MCP integration, and a Flight
-            Director hold before any outside action fires.
-          </p>
-
-          <div class="hero-actions">
-            <div class="install-box">
-              <code id="hero-install-cmd">npx agent-cadence --help</code>
-              <button
-                type="button"
-                class="btn btn-gold copy-btn"
-                data-copy-target="#hero-install-cmd"
-                data-label-default="Copy command"
-                data-label-copied="Copied command"
-              >Copy command</button>
-            </div>
-            <a
-              class="btn btn-outline"
-              href="https://github.com/viveky259259/agent-cadence"
-              target="_blank"
-              rel="noopener noreferrer"
-            >View on GitHub</a>
-          </div>
-
-          <p class="hero-footnote">
-            Runs locally on macOS with Node.js 26, built-in Temporal math, and ChaCha20-encrypted SQLite. Zero cloud accounts or off-machine telemetry.
-          </p>
-        </div>
-
-        <!-- Centerpiece: Interactive Orbital Ephemeris Console -->
-        <div class="ephemeris-console" aria-label="Interactive Orbital Ephemeris Console">
-          <div class="console-topbar">
-            <div class="console-clock-group">
-              <span class="beacon-dot" id="console-beacon-dot" aria-hidden="true"></span>
-              <code id="mission-clock-readout">2026-12-08 08:45:00 America/New_York</code>
-            </div>
-            <span class="console-status-pill" id="console-status-pill">Nominal, 3 orbits tracked</span>
-          </div>
-
-          <div class="console-main">
-            <!-- Left: SVG Concentric Orbital Ephemeris Dial -->
-            <div class="orbit-column">
-              <div class="orbit-frame" id="orbit-frame">
-                <svg
-                  class="orbit-svg"
-                  id="ephemeris-svg"
-                  viewBox="0 0 280 280"
-                  role="img"
-                  aria-label="Concentric orbital ephemeris dial with three tracked tasks and a sleep eclipse arc"
-                >
-                  <defs>
-                    <radialGradient id="core-glow" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.32" />
-                      <stop offset="100%" stop-color="#0B1324" stop-opacity="0" />
-                    </radialGradient>
-                  </defs>
-
-                  <!-- Subtle polar glow & celestial reticle -->
-                  <circle cx="140" cy="140" r="130" fill="#0B1324" stroke="#263A5E" stroke-width="1.2" />
-                  <circle cx="140" cy="140" r="95" fill="url(#core-glow)" />
-
-                  <!-- Eclipse / Mac Sleep Shadow Arc (22:00 to 06:00) populated by app.js -->
-                  <g id="eclipse-sector"></g>
-
-                  <!-- Polar coordinate ticks & concentric orbits populated by app.js -->
-                  <g id="orbit-reticle"></g>
-
-                  <!-- Sweeping mission time vector -->
-                  <g id="mission-sweep">
-                    <line x1="140" y1="140" x2="140" y2="20" stroke="#F0B429" stroke-width="1.6" stroke-dasharray="3 3" />
-                    <circle cx="140" cy="20" r="3" fill="#F0B429" />
-                  </g>
-
-                  <!-- Central host core (macOS) -->
-                  <circle cx="140" cy="140" r="20" fill="#121E36" stroke="#60A5FA" stroke-width="1.5" />
-                  <text
-                    x="140" y="144"
-                    text-anchor="middle"
-                    fill="#EEF3FA"
-                    font-size="9.5"
-                    font-weight="600"
-                    font-family="JetBrains Mono, monospace"
-                  >CORE</text>
-
-                  <!-- Orbiting task satellites populated by app.js -->
-                  <g id="orbit-satellites"></g>
-                </svg>
-              </div>
-
-              <div class="orbit-selector" role="group" aria-label="Tracked orbital tasks">
-                <button type="button" class="orbit-btn is-selected" data-orbit="portal">
-                  <span class="orbit-ring-dot ring-1"></span>
-                  <span>09:00 Portal pass</span>
-                </button>
-                <button type="button" class="orbit-btn" data-orbit="bill">
-                  <span class="orbit-ring-dot ring-2"></span>
-                  <span>11:30 Invoice pass</span>
-                </button>
-                <button type="button" class="orbit-btn" data-orbit="deploy">
-                  <span class="orbit-ring-dot ring-3"></span>
-                  <span>14:00 Deploy watch</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Right: Active Telemetry Card & Flight Director Hold -->
-            <div class="telemetry-column">
-              <article class="telemetry-card" id="telemetry-card" aria-live="polite">
-                <div class="telemetry-head">
-                  <span class="telemetry-window" id="telemetry-window">Pass window 09:00 EST</span>
-                  <span class="telemetry-badge state-nominal" id="telemetry-badge">In orbit</span>
-                </div>
-
-                <h2 class="telemetry-title" id="telemetry-title">Portal offer ephemeris</h2>
-                <p class="telemetry-desc" id="telemetry-desc">
-                  Reads offer tier and fee on each daily pass, compares against the prior snapshot, and drafts a response without transmitting outside commands.
-                </p>
-
-                <div class="telemetry-specs">
-                  <div>
-                    <span class="spec-key">Cadence</span>
-                    <code id="telemetry-cadence">RRULE FREQ=DAILY (America/New_York)</code>
-                  </div>
-                  <div>
-                    <span class="spec-key">Blackout policy</span>
-                    <code id="telemetry-blackout">run_once (coalesce on AOS)</code>
-                  </div>
-                </div>
-
-                <p class="telemetry-signal" id="telemetry-signal">
-                  Tracking nominal. Next pass cached in SQLite (2.01 ms idle evaluation).
-                </p>
-
-                <!-- Flight Director Hold (shown when an outside effect is staged) -->
-                <div class="uplink-hold" id="uplink-hold" hidden>
-                  <div class="uplink-head">
-                    <strong>Flight Director hold</strong>
-                    <span class="uplink-lock-note">MCP uplink disabled</span>
-                  </div>
-                  <p class="uplink-summary" id="uplink-summary"></p>
-                  <pre class="uplink-payload"><code id="uplink-payload-code"></code></pre>
-                  <div class="uplink-checksum">
-                    <span>Command checksum (SHA-256)</span>
-                    <code id="uplink-sha256"></code>
-                  </div>
-                  <div class="uplink-actions">
-                    <button type="button" class="btn btn-gold-sm" id="btn-authorize-uplink">
-                      Authorize uplink
-                    </button>
-                    <button type="button" class="btn btn-abort-sm" id="btn-abort-uplink">
-                      Abort command
-                    </button>
-                  </div>
-                </div>
-              </article>
-
-              <!-- Mission Controls -->
-              <div class="mission-controls" role="toolbar" aria-label="Orbital simulation controls">
-                <button type="button" class="btn btn-ctrl-primary" id="btn-next-pass">Advance to pass</button>
-                <button type="button" class="btn btn-ctrl" id="btn-eclipse-8h">8h eclipse (Mac sleep)</button>
-                <button type="button" class="btn btn-ctrl" id="btn-hold-10m">Hold orbit 10m</button>
-                <button type="button" class="btn btn-ctrl-ghost" id="btn-reset-orbit">Reset</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mission Event Log -->
-          <div class="mission-log">
-            <div class="mission-log-head">
-              <span>Hash-chained telemetry log</span>
-              <span class="mission-log-verified" id="mission-log-verified">Chain valid (1 entry)</span>
-            </div>
-            <ol class="mission-log-list" id="mission-log-list"></ol>
-          </div>
-        </div>
+    <header class="site-header">
+      <div class="wrap header-bar">
+        <a class="wordmark" href="#">Agent Cadence</a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#simulator">Simulator</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#benchmarks">Benchmarks</a>
+          <a href="#setup">Setup</a>
+          <a href="https://github.com/viveky259259/agent-cadence" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
       </div>
-    </section>
+    </header>
 
-    <!-- Section 2: Orbital Model <-> System Boundaries -->
-    <section class="band band-elevated" id="orbital-map">
-      <div class="container">
-        <div class="section-intro">
-          <h2>Built like a flight dynamics engine, not a monolith</h2>
-          <p>
-            Orbital timing, scientific payloads, and thruster authorization stay strictly separated so
-            you can swap missions without modifying the core.
-          </p>
-        </div>
+    <section class="hero-content wrap">
+      <div class="hero-text">
+        <h1>Time, held in orbit.</h1>
+        <p class="hero-lead">
+          A local macOS timing engine for coding agents. It keeps schedules across sleep,
+          sandboxes every extension, and waits for your approval before touching anything outside.
+        </p>
 
-        <div class="orbital-ledger">
-          <div class="ledger-row">
-            <div class="ledger-analogy">
-              <h3>Orbital ephemeris and blackout recovery</h3>
-              <p>
-                A spacecraft passes behind a planet and emerges hours later. Ground control evaluates
-                what was missed once signal returns instead of blindly firing every missed window.
-              </p>
-            </div>
-            <div class="ledger-core">
-              <div class="ledger-tag">Use-case-agnostic core</div>
-              <p>
-                Node.js 26 <code>Temporal</code> timezone math, cron, RRULE, relative offsets, and
-                per-task catch-up policies (<code>skip</code>, <code>run_once</code>,
-                <code>within_window</code>, <code>run_all</code>). Verified on every build: 51 files in
-                <code>packages/*</code> with 0 domain or extension imports.
-              </p>
-            </div>
-          </div>
-
-          <div class="ledger-row">
-            <div class="ledger-analogy">
-              <h3>Isolated payload bays</h3>
-              <p>
-                Each instrument rides in its own shielded bay with declared power, radio, and memory
-                budgets. A misbehaving payload cannot crash the guidance computer.
-              </p>
-            </div>
-            <div class="ledger-core">
-              <div class="ledger-tag">Out-of-process sandboxed workers</div>
-              <p>
-                Extensions run as isolated Node.js 26 <code>--permission</code> subprocesses with
-                per-host <code>net-guard-preload</code> checks, Keychain secret handles, and versioned
-                context bundles. Hung or crashed workers are contained and auto-recovered.
-              </p>
-            </div>
-          </div>
-
-          <div class="ledger-row">
-            <div class="ledger-analogy">
-              <h3>Flight Director Go / No-Go lock</h3>
-              <p>
-                Onboard autonomy reads sensors and drafts maneuvers, but a thruster burn requires an
-                explicit human command uplink verified against its exact checksum.
-              </p>
-            </div>
-            <div class="ledger-core">
-              <div class="ledger-tag">Double-locked outside-effect approvals</div>
-              <p>
-                Actions marked <code>hasOutsideEffects: true</code> are excluded from
-                <code>core.ai_run</code> and MCP tools. Execution requires a logged human approval that
-                atomically consumes the matching SHA-256 input digest inside SQLite.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 3: Payload Packs Selector -->
-    <section class="band" id="packs">
-      <div class="container">
-        <div class="section-intro">
-          <h2>Mount any payload pack onto the same core</h2>
-          <p>
-            Four reference packs install strictly against <code>agent-cadence-sdk</code> and share
-            common sensors and notifiers without changing a line of core code.
-          </p>
-        </div>
-
-        <div class="pack-tabs" role="tablist" aria-label="Reference payload packs">
-          <button type="button" class="pack-tab is-active" role="tab" aria-selected="true" data-pack="portal-rounds">
-            Portal revision rounds
-          </button>
-          <button type="button" class="pack-tab" role="tab" aria-selected="false" data-pack="bill-renewal">
-            Bill and renewal due
-          </button>
-          <button type="button" class="pack-tab" role="tab" aria-selected="false" data-pack="deploy-watch">
-            Deploy watch
-          </button>
-          <button type="button" class="pack-tab" role="tab" aria-selected="false" data-pack="release-notes">
-            Release notes watch (zero code)
-          </button>
-        </div>
-
-        <div class="payload-bay" aria-live="polite">
-          <div class="bay-details">
-            <div class="bay-head">
-              <h3 id="pack-title">Portal revision rounds</h3>
-              <code id="pack-path">extensions/packs/portal-rounds</code>
-            </div>
-            <p class="bay-kind" id="pack-kind"></p>
-            <p class="bay-desc" id="pack-desc"></p>
-
-            <div class="bay-spec-row">
-              <span class="bay-spec-label">Declared capabilities</span>
-              <div class="cap-list" id="pack-caps"></div>
-            </div>
-            <div class="bay-spec-row">
-              <span class="bay-spec-label">Command uplink lock</span>
-              <code class="gold-code" id="pack-gate"></code>
-            </div>
-          </div>
-
-          <div class="bay-sensors">
-            <h4>Shared common extensions attached</h4>
-            <div class="sensor-grid" id="common-sensor-grid">
-              <div class="sensor-item" data-ext="browser-reader">
-                <code>browser.read</code>
-                <span>Extracts page fields and offer status</span>
-              </div>
-              <div class="sensor-item" data-ext="snapshot-diff">
-                <code>snapshot.diff</code>
-                <span>Compares telemetry across passes</span>
-              </div>
-              <div class="sensor-item" data-ext="email-trigger">
-                <code>email.inbound_rule</code>
-                <span>Watches maildir with folded headers</span>
-              </div>
-              <div class="sensor-item" data-ext="file-watch">
-                <code>file.watch</code>
-                <span>Watches local folders cleanly</span>
-              </div>
-              <div class="sensor-item" data-ext="webhook">
-                <code>webhook.inbound</code>
-                <span>Verifies HMAC-SHA256 signatures</span>
-              </div>
-              <div class="sensor-item" data-ext="macos-notifier">
-                <code>macos.notification</code>
-                <span>Delivers macOS desktop alerts</span>
-              </div>
-              <div class="sensor-item" data-ext="alarm-notifier">
-                <code>macos.alarm</code>
-                <span>Sounds high-priority alarm overrides</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 4: Measured Telemetry & Fault Recovery -->
-    <section class="band band-elevated" id="benchmarks">
-      <div class="container">
-        <div class="section-intro">
-          <h2>2.01 ms idle sweeps across 1,000 encrypted orbits</h2>
-          <p>
-            Pre-computed <code>next_due_at_ms</code> fast paths, progressive RRULE horizons, and
-            single-transaction WAL commits keep background ticks quiet on ChaCha20-encrypted SQLite.
-            Measured on macOS arm64 via <code>npm run bench:schedule</code>.
-          </p>
-        </div>
-
-        <div class="perf-grid">
-          <div class="perf-table-card">
-            <table class="perf-table">
-              <thead>
-                <tr>
-                  <th scope="col">Tracked tasks</th>
-                  <th scope="col">Idle sweep (p50 / p95)</th>
-                  <th scope="col">Full tick (p50)</th>
-                  <th scope="col">Timeline query</th>
-                  <th scope="col">48h blackout catch-up</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>100</strong></td>
-                  <td>
-                    <div class="bar-cell">
-                      <span class="bar-track"><span class="bar-fill" style="width: 2.2%"></span></span>
-                      <span>0.23 / 0.28 ms</span>
-                    </div>
-                  </td>
-                  <td>0.38 ms</td>
-                  <td>0.40 ms</td>
-                  <td>26.6 ms</td>
-                </tr>
-                <tr>
-                  <td><strong>500</strong></td>
-                  <td>
-                    <div class="bar-cell">
-                      <span class="bar-track"><span class="bar-fill" style="width: 10.7%"></span></span>
-                      <span>1.11 / 1.29 ms</span>
-                    </div>
-                  </td>
-                  <td>1.74 ms</td>
-                  <td>1.07 ms</td>
-                  <td>133.2 ms</td>
-                </tr>
-                <tr class="row-featured">
-                  <td><strong>1,000</strong></td>
-                  <td>
-                    <div class="bar-cell">
-                      <span class="bar-track"><span class="bar-fill" style="width: 19.4%"></span></span>
-                      <span>2.01 / 2.11 ms</span>
-                    </div>
-                  </td>
-                  <td>3.07 ms</td>
-                  <td>1.71 ms</td>
-                  <td>244.2 ms</td>
-                </tr>
-                <tr>
-                  <td><strong>2,500</strong></td>
-                  <td>
-                    <div class="bar-cell">
-                      <span class="bar-track"><span class="bar-fill" style="width: 49.8%"></span></span>
-                      <span>5.16 / 5.62 ms</span>
-                    </div>
-                  </td>
-                  <td>8.05 ms</td>
-                  <td>4.35 ms</td>
-                  <td>609.7 ms</td>
-                </tr>
-                <tr>
-                  <td><strong>5,000</strong></td>
-                  <td>
-                    <div class="bar-cell">
-                      <span class="bar-track"><span class="bar-fill" style="width: 100%"></span></span>
-                      <span>10.37 / 12.27 ms</span>
-                    </div>
-                  </td>
-                  <td>16.33 ms</td>
-                  <td>7.99 ms</td>
-                  <td>1,222.7 ms</td>
-                </tr>
-              </tbody>
-            </table>
-            <p class="table-note">
-              At 1,000 encrypted tasks, idle <code>evaluateDue</code> dropped from 442.4 ms to 2.01 ms
-              p50 and <code>getTimeline()</code> dropped from 288.4 ms to 1.71 ms.
-            </p>
-          </div>
-
-          <aside class="fault-card" aria-label="Fault recovery and queue guarantees">
-            <h3>Blackout and fault recovery</h3>
-            <dl class="fault-list">
-              <div>
-                <dt>Single flight controller lock</dt>
-                <dd>
-                  Exclusive <code>O_CREAT | O_EXCL</code> lockfile + HTTP health probe prevents
-                  split-brain daemons and cleans stale PID locks on restart.
-                </dd>
-              </div>
-              <div>
-                <dt>No replay of interrupted uplinks</dt>
-                <dd>
-                  Approved outside-effect proposals interrupted mid-flight are marked <code>failed</code>
-                  with <code>interruptedByRestart</code> instead of firing twice.
-                </dd>
-              </div>
-              <div>
-                <dt>Backward clock-skew guard</dt>
-                <dd>
-                  NTP backward jumps preserve watermarks and record
-                  <code>clock.backward_skew_detected</code> without duplicate triggers.
-                </dd>
-              </div>
-              <div>
-                <dt>Queue backpressure and poison pills</dt>
-                <dd>
-                  Per-task <code>queue</code>, <code>coalesce</code>, <code>drop_oldest</code>, or
-                  <code>reject</code> (HTTP 429) plus bounded crash-recovery retries.
-                </dd>
-              </div>
-            </dl>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 5: Ground Station Setup -->
-    <section class="band" id="integrate">
-      <div class="container">
-        <div class="section-intro">
-          <h2>Link your ground station</h2>
-          <p>
-            Attach Claude Code, Cursor, or any MCP client over stdio. The server routes automatically to
-            the live daemon over HTTP when online and falls back cleanly to local encrypted SQLite when
-            offline.
-          </p>
-        </div>
-
-        <div class="code-workbench">
-          <div class="code-workbench-bar">
-            <div class="code-tablist" role="tablist" aria-label="Ground station setup snippets">
-              <button
-                type="button"
-                class="code-tab is-active"
-                role="tab"
-                id="tab-mcp"
-                aria-selected="true"
-                aria-controls="panel-mcp"
-              >Connect via MCP</button>
-              <button
-                type="button"
-                class="code-tab"
-                role="tab"
-                id="tab-cli"
-                aria-selected="false"
-                aria-controls="panel-cli"
-                tabindex="-1"
-              >CLI and launchd</button>
-              <button
-                type="button"
-                class="code-tab"
-                role="tab"
-                id="tab-sdk"
-                aria-selected="false"
-                aria-controls="panel-sdk"
-                tabindex="-1"
-              >Build a payload pack</button>
-            </div>
+        <div class="hero-actions">
+          <div class="cmd-line">
+            <span class="cmd-prompt" aria-hidden="true">$</span>
+            <code id="hero-cmd">npx agent-cadence --help</code>
             <button
               type="button"
-              class="btn btn-outline copy-btn"
-              id="copy-active-snippet"
-              data-label-default="Copy snippet"
-              data-label-copied="Copied snippet"
-            >Copy snippet</button>
+              class="cmd-copy copy-btn"
+              data-copy-target="#hero-cmd"
+              data-label-default="Copy"
+              data-label-copied="Copied"
+            >Copy</button>
+          </div>
+          <a
+            class="text-link"
+            href="https://github.com/viveky259259/agent-cadence"
+            target="_blank"
+            rel="noopener noreferrer"
+          >View on GitHub</a>
+        </div>
+      </div>
+
+      <div class="hero-metrics" aria-label="Core verified specifications">
+        <div>
+          <span class="metric-val">2.01 ms</span>
+          <span class="metric-desc">idle sweep across 1,000 encrypted tasks</span>
+        </div>
+        <div>
+          <span class="metric-val">0 imports</span>
+          <span class="metric-desc">domain references across 51 core files</span>
+        </div>
+        <div>
+          <span class="metric-val">Node 26</span>
+          <span class="metric-desc">native Temporal math and ChaCha20 SQLite</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <main id="main-content">
+    <!-- Full-Width Unboxed Horizontal Orbital Pass Simulator -->
+    <section class="section-block" id="simulator">
+      <div class="wrap">
+        <div class="sim-header">
+          <div>
+            <h2>Watch a pass cross sleep and stop at your approval</h2>
+            <p class="section-sub">
+              Simulate advancing the clock or closing your Mac overnight. Read-only checks run on
+              schedule; outside effects hold until you authorize the SHA-256 command digest.
+            </p>
+          </div>
+          <div class="sim-clock-wrap">
+            <span class="live-dot" id="sim-dot" aria-hidden="true"></span>
+            <code class="sim-clock" id="sim-clock">2026-12-08 08:45:00 America/New_York</code>
+          </div>
+        </div>
+
+        <div class="sim-toolbar" role="toolbar" aria-label="Orbital timeline controls">
+          <div class="sim-track-tabs" role="group" aria-label="Tracked orbital passes">
+            <button type="button" class="underline-btn is-active" data-orbit="portal">09:00 Portal offer</button>
+            <button type="button" class="underline-btn" data-orbit="bill">11:30 Cloud invoice</button>
+            <button type="button" class="underline-btn" data-orbit="deploy">14:00 Deploy watch</button>
+          </div>
+          <div class="sim-action-btns">
+            <button type="button" class="action-btn is-primary" id="btn-advance-pass">Advance to pass</button>
+            <button type="button" class="action-btn" id="btn-sleep-8h">Simulate 8h Mac sleep</button>
+            <button type="button" class="action-btn" id="btn-snooze-10m">Snooze 10m</button>
+            <button type="button" class="action-btn is-quiet" id="btn-reset-sim">Reset</button>
+          </div>
+        </div>
+
+        <!-- Wide Horizontal 24h Orbital Arc Track -->
+        <div class="track-canvas-wrap">
+          <svg
+            class="track-svg"
+            id="orbital-track-svg"
+            viewBox="0 0 1120 124"
+            role="img"
+            aria-label="24-hour orbital pass timeline with sleep eclipse window and three scheduled passes"
+          >
+            <!-- Shaded eclipse zone (22:00-06:00 represented cleanly at left 00:00-06:00 and right 22:00-24:00) -->
+            <rect x="24" y="24" width="268" height="58" fill="rgba(137, 180, 232, 0.06)" />
+            <rect x="1006" y="24" width="90" height="58" fill="rgba(137, 180, 232, 0.06)" />
+            <text x="158" y="42" text-anchor="middle" fill="#6F809B" font-size="11" font-family="JetBrains Mono, monospace">
+              Sleep eclipse (00:00 to 06:00)
+            </text>
+
+            <!-- Base orbital horizon line -->
+            <line x1="24" y1="68" x2="1096" y2="68" stroke="rgba(244, 247, 251, 0.16)" stroke-width="1" />
+
+            <!-- Hour ticks & labels populated by app.js -->
+            <g id="track-ticks"></g>
+
+            <!-- Scheduled pass beacons populated by app.js -->
+            <g id="track-beacons"></g>
+
+            <!-- Moving current-time orbital cursor -->
+            <g id="track-cursor">
+              <line x1="24" y1="18" x2="24" y2="86" stroke="#E8B86D" stroke-width="1.5" />
+              <circle cx="24" cy="68" r="4.5" fill="#E8B86D" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Open 2-Column Telemetry & Approval Readout (Hairline separated, zero outer boxes) -->
+        <div class="sim-readout" aria-live="polite">
+          <div class="sim-readout-left">
+            <div class="readout-meta">
+              <span class="readout-state" id="sim-state-label">In orbit</span>
+              <code id="sim-window-label">Pass window 09:00 EST</code>
+            </div>
+            <h3 class="readout-title" id="sim-title">Portal offer ephemeris</h3>
+            <p class="readout-desc" id="sim-desc"></p>
+
+            <dl class="inline-specs">
+              <div>
+                <dt>Schedule</dt>
+                <dd><code id="sim-cadence"></code></dd>
+              </div>
+              <div>
+                <dt>Sleep catch-up</dt>
+                <dd><code id="sim-catchup"></code></dd>
+              </div>
+            </dl>
+
+            <p class="readout-signal" id="sim-signal"></p>
           </div>
 
-          <div class="code-panel is-active" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp">
-            <p class="panel-caption">
-              Run <code>agent-cadence mcp-config</code> to emit this JSON. Exposes 15 tools, 5
-              <code>clock://</code> resources, and 2 prompts — omitting approval uplinks by design.
+          <div class="sim-readout-right">
+            <!-- Unboxed Flight Director Approval Strip (appears when an outside effect is held) -->
+            <div class="approval-strip" id="approval-strip" hidden>
+              <div class="approval-strip-head">
+                <strong id="approval-action-name">portal.submit_decision</strong>
+                <span>Held for human approval (MCP disabled)</span>
+              </div>
+              <p class="approval-strip-desc" id="approval-summary"></p>
+              <pre class="plain-code"><code id="approval-payload"></code></pre>
+              <div class="approval-digest-line">
+                <span>SHA-256</span>
+                <code id="approval-sha"></code>
+              </div>
+              <div class="approval-actions">
+                <button type="button" class="action-btn is-primary" id="btn-authorize">Authorize uplink</button>
+                <button type="button" class="action-btn" id="btn-abort">Abort</button>
+              </div>
+            </div>
+
+            <!-- Append-only audit stream -->
+            <div class="audit-stream">
+              <div class="audit-stream-head">
+                <span>Append-only audit log</span>
+                <span class="audit-ok" id="audit-count">Hash chain valid (1 entry)</span>
+              </div>
+              <ol class="audit-lines" id="audit-lines"></ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open Three-Column Architecture + Reference Pack Strip -->
+    <section class="section-block" id="architecture">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>A core that knows nothing about your domain</h2>
+          <p class="section-sub">
+            Scheduling, sandboxed workers, and approval enforcement stay strictly separated from your
+            use cases. Every build verifies 51 files in <code>packages/*</code> contain zero pack
+            imports.
+          </p>
+        </div>
+
+        <div class="three-col-editorial">
+          <div class="editorial-col">
+            <h3>Use-case-agnostic core</h3>
+            <p>
+              Owns Node.js 26 <code>Temporal</code> IANA/DST math, cron, RRULE, relative offsets,
+              sleep catch-up policies (<code>skip</code>, <code>run_once</code>,
+              <code>within_window</code>, <code>run_all</code>), durable queues, and ChaCha20 SQLite.
             </p>
-            <pre><code>{
+          </div>
+          <div class="editorial-col">
+            <h3>Permission-sandboxed workers</h3>
+            <p>
+              Extensions run out-of-process with Node 26 <code>--permission</code> flags and per-host
+              <code>net-guard-preload</code> enforcement. Secrets pass as Keychain handles and never
+              appear raw in logs.
+            </p>
+          </div>
+          <div class="editorial-col">
+            <h3>Double-locked approvals</h3>
+            <p>
+              Actions with <code>hasOutsideEffects: true</code> are excluded from <code>core.ai_run</code>
+              and MCP. Execution requires a logged human approval consuming the exact SHA-256 input
+              digest in SQLite.
+            </p>
+          </div>
+        </div>
+
+        <!-- Reference Packs Underline Switcher -->
+        <div class="packs-strip">
+          <div class="packs-nav" role="tablist" aria-label="Reference extension packs">
+            <button type="button" class="underline-btn is-active" role="tab" aria-selected="true" data-pack="portal-rounds">
+              Portal revision rounds
+            </button>
+            <button type="button" class="underline-btn" role="tab" aria-selected="false" data-pack="bill-renewal">
+              Bill and renewal due
+            </button>
+            <button type="button" class="underline-btn" role="tab" aria-selected="false" data-pack="deploy-watch">
+              Deploy watch
+            </button>
+            <button type="button" class="underline-btn" role="tab" aria-selected="false" data-pack="release-notes">
+              Release notes (zero code)
+            </button>
+          </div>
+
+          <div class="pack-view" aria-live="polite">
+            <div class="pack-view-main">
+              <div class="pack-view-head">
+                <h3 id="pack-title">Portal revision rounds</h3>
+                <code id="pack-path">extensions/packs/portal-rounds</code>
+              </div>
+              <p id="pack-desc"></p>
+              <dl class="inline-specs">
+                <div>
+                  <dt>Capabilities</dt>
+                  <dd><code id="pack-caps"></code></dd>
+                </div>
+                <div>
+                  <dt>Approval gate</dt>
+                  <dd><code class="gold-text" id="pack-gate"></code></dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="pack-view-ext">
+              <div class="ext-list-label">Common extensions composed</div>
+              <ul class="ext-plain-list" id="common-ext-list">
+                <li data-ext="browser-reader"><code>browser.read</code><span>Page fields and offer status</span></li>
+                <li data-ext="snapshot-diff"><code>snapshot.diff</code><span>Snapshot regression diff</span></li>
+                <li data-ext="email-trigger"><code>email.inbound_rule</code><span>Maildir with folded headers</span></li>
+                <li data-ext="file-watch"><code>file.watch</code><span>Local folder watcher</span></li>
+                <li data-ext="webhook"><code>webhook.inbound</code><span>HMAC-SHA256 verification</span></li>
+                <li data-ext="macos-notifier"><code>macos.notification</code><span>Desktop alerts</span></li>
+                <li data-ext="alarm-notifier"><code>macos.alarm</code><span>Critical sound overrides</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flight-Timetable Benchmarks & Fault Recovery -->
+    <section class="section-block" id="benchmarks">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Measured on macOS with encrypted SQLite</h2>
+          <p class="section-sub">
+            Batch-loaded <code>next_due_at_ms</code> fast paths, progressive RRULE horizons, and
+            single-transaction WAL commits measured via <code>npm run bench:schedule</code>.
+          </p>
+        </div>
+
+        <div class="timetable-wrap">
+          <table class="timetable">
+            <thead>
+              <tr>
+                <th scope="col">Tasks</th>
+                <th scope="col">Idle evaluateDue (p50 / p95)</th>
+                <th scope="col">Full tick (p50)</th>
+                <th scope="col">getTimeline()</th>
+                <th scope="col">48h sleep catch-up</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>100</td>
+                <td>0.23 / 0.28 ms</td>
+                <td>0.38 ms</td>
+                <td>0.40 ms</td>
+                <td>26.6 ms</td>
+              </tr>
+              <tr>
+                <td>500</td>
+                <td>1.11 / 1.29 ms</td>
+                <td>1.74 ms</td>
+                <td>1.07 ms</td>
+                <td>133.2 ms</td>
+              </tr>
+              <tr class="is-key-row">
+                <td>1,000</td>
+                <td>2.01 / 2.11 ms</td>
+                <td>3.07 ms</td>
+                <td>1.71 ms</td>
+                <td>244.2 ms</td>
+              </tr>
+              <tr>
+                <td>2,500</td>
+                <td>5.16 / 5.62 ms</td>
+                <td>8.05 ms</td>
+                <td>4.35 ms</td>
+                <td>609.7 ms</td>
+              </tr>
+              <tr>
+                <td>5,000</td>
+                <td>10.37 / 12.27 ms</td>
+                <td>16.33 ms</td>
+                <td>7.99 ms</td>
+                <td>1,222.7 ms</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="timetable-footnote">
+          At 1,000 encrypted tasks, idle <code>evaluateDue</code> improved from 442.4 ms to 2.01 ms p50
+          and <code>getTimeline()</code> improved from 288.4 ms to 1.71 ms.
+        </p>
+
+        <div class="four-col-guarantees">
+          <div>
+            <h3>Single daemon lock</h3>
+            <p>Exclusive <code>O_CREAT | O_EXCL</code> lockfile + HTTP health probe prevents split-brain daemons and cleans stale PID locks.</p>
+          </div>
+          <div>
+            <h3>No crash replay</h3>
+            <p>Approved outside-effect proposals interrupted mid-flight mark <code>interruptedByRestart</code> instead of firing twice.</p>
+          </div>
+          <div>
+            <h3>NTP skew guard</h3>
+            <p>Backward clock jumps preserve watermarks and audit <code>clock.backward_skew_detected</code> without double-firing.</p>
+          </div>
+          <div>
+            <h3>Bounded queues</h3>
+            <p>Per-task <code>queue</code>, <code>coalesce</code>, <code>drop_oldest</code>, or <code>reject</code> (HTTP 429) plus poison-pill limits.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimal Terminal Setup -->
+    <section class="section-block" id="setup">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Connect to MCP, CLI, or build a pack</h2>
+          <p class="section-sub">
+            One stdio MCP server routes automatically to your running daemon over HTTP and falls back
+            to local encrypted SQLite when offline.
+          </p>
+        </div>
+
+        <div class="setup-bar">
+          <div class="setup-tabs" role="tablist" aria-label="Setup examples">
+            <button type="button" class="underline-btn is-active" role="tab" id="tab-mcp" aria-selected="true" aria-controls="panel-mcp">
+              MCP client config
+            </button>
+            <button type="button" class="underline-btn" role="tab" id="tab-cli" aria-selected="false" aria-controls="panel-cli" tabindex="-1">
+              CLI and launchd
+            </button>
+            <button type="button" class="underline-btn" role="tab" id="tab-sdk" aria-selected="false" aria-controls="panel-sdk" tabindex="-1">
+              Extension SDK
+            </button>
+          </div>
+          <button
+            type="button"
+            class="action-btn copy-btn"
+            id="copy-active-snippet"
+            data-label-default="Copy snippet"
+            data-label-copied="Copied snippet"
+          >Copy snippet</button>
+        </div>
+
+        <div class="setup-panel is-active" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp">
+          <pre class="terminal-code"><code>{
   "mcpServers": {
     "agent-cadence": {
       "command": "npx",
@@ -582,31 +435,18 @@
     }
   }
 }</code></pre>
-          </div>
+        </div>
 
-          <div class="code-panel" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden>
-            <p class="panel-caption">
-              Schedule in plain language, inspect queued passes, snooze alerts, or authorize held commands.
-            </p>
-            <pre><code># Launch local daemon and schedule a recurring orbital pass
-agent-cadence daemon start --port 4873
+        <div class="setup-panel" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden>
+          <pre class="terminal-code"><code>agent-cadence daemon start --port 4873
 agent-cadence tasks add --title "Check status" --schedule "every weekday at 09:00 America/New_York"
-
-# Inspect active queue and authorize a held outside-effect command
 agent-cadence tasks queue
-agent-cadence tasks snooze &lt;taskId&gt; 10m
 agent-cadence tasks approve &lt;proposalId&gt;
-
-# Keep the ephemeris running across reboots with macOS launchd
 agent-cadence daemon launchd-plist &gt; ~/Library/LaunchAgents/com.agentsclock.daemon.plist</code></pre>
-          </div>
+        </div>
 
-          <div class="code-panel" role="tabpanel" id="panel-sdk" aria-labelledby="tab-sdk" hidden>
-            <p class="panel-caption">
-              Payload workers run inside sandboxed Node.js 26 processes and validate against
-              <code>agent-cadence-test-kit</code>.
-            </p>
-            <pre><code>import fs from "node:fs";
+        <div class="setup-panel" role="tabpanel" id="panel-sdk" aria-labelledby="tab-sdk" hidden>
+          <pre class="terminal-code"><code>import fs from "node:fs";
 import { ExtensionManifest, defineExtension } from "agent-cadence-sdk";
 
 const manifest = JSON.parse(
@@ -617,25 +457,20 @@ export default defineExtension({
   manifest,
   actions: {
     "hello.greet": async ({ input, nowIso }) =&gt; ({
-      summary: `Telemetry ok for ${String(input.name ?? "orbiter")} (${nowIso})`,
+      summary: `Hello, ${String(input.name ?? "world")} (${nowIso})`,
       details: { nowIso },
       severity: "info",
     }),
   },
 });</code></pre>
-          </div>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <span>Agent Cadence v1.0.0</span>
-        <span class="footer-sep" aria-hidden="true">/</span>
-        <span>MIT License, Vivek Yadav</span>
-      </div>
+    <div class="wrap footer-row">
+      <span>Agent Cadence v1.0.0, MIT License, Vivek Yadav</span>
       <div class="footer-links">
         <a href="https://github.com/viveky259259/agent-cadence" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/viveky259259/agent-cadence/blob/main/docs/api-reference.md" target="_blank" rel="noopener noreferrer">API reference</a>

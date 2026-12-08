@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agent Cadence — Local task and timing engine for macOS</title>
+  <title>Agent Cadence — An alarm clock and reminder desk for coding agents</title>
   <meta
     name="description"
-    content="Local-first macOS task-and-timing engine whose core knows nothing about your use case, with sandboxed extensions, MCP integration, and human-gated outside effects."
+    content="A local-first macOS alarm clock and reminder engine for coding agents. Wakes on time across sleep and DST, hands your agent pinned context, and locks outside effects behind your approval."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles.css" />
@@ -24,18 +24,19 @@
       <a class="brand" href="#">
         <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.6" />
-          <path d="M12 5.2v2.1M18.8 12h-2.1M12 18.8v-2.1M5.2 12h2.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-          <path d="M12 12L15.8 8.2" stroke="#1D4ED8" stroke-width="1.9" stroke-linecap="round" />
-          <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+          <path d="M12 12V7.2M12 12L15.6 14.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          <path d="M12 12L17.2 7.4" stroke="#D63324" stroke-width="1.4" stroke-linecap="round" />
+          <circle cx="12" cy="12" r="1.5" fill="#D63324" />
         </svg>
         <span class="brand-name">Agent Cadence</span>
         <span class="version-pill">v1.0.0</span>
       </a>
 
       <nav class="site-nav" aria-label="Primary navigation">
-        <a href="#architecture">Architecture</a>
-        <a href="#benchmarks">Performance</a>
-        <a href="#integrate">Integrate</a>
+        <a href="#analogy">How it works</a>
+        <a href="#packs">Reminder packs</a>
+        <a href="#benchmarks">Precision</a>
+        <a href="#integrate">Setup</a>
         <a
           class="nav-github"
           href="https://github.com/viveky259259/agent-cadence"
@@ -47,16 +48,16 @@
   </header>
 
   <main id="main-content">
-    <!-- Hero + Live Cadence Bench -->
+    <!-- Hero: Human Reminder & Desk Clock Centerpiece -->
     <section class="hero-band">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <h1>Schedule work for coding agents. Approve outside effects yourself.</h1>
+          <h1>A real alarm clock for your coding agent, with a safety latch.</h1>
           <p class="hero-lead">
-            A local-first macOS task-and-timing engine whose core knows nothing about your use case.
-            Combine IANA timezone schedules, sleep catch-up, capability-sandboxed extensions, ChaCha20
-            encrypted SQLite storage, and a Model Context Protocol server that cannot approve its own
-            mutations.
+            When you set a bedside alarm and clip a note next to it, the clock does not need to know
+            what the note says. Agent Cadence brings that same split to macOS: a quiet local clock
+            keeps time across sleep and daylight saving, hands your pinned context to sandboxed
+            workers or MCP agents, and keeps every outside action locked until you flip the latch.
           </p>
 
           <div class="hero-actions">
@@ -79,80 +80,234 @@
           </div>
 
           <p class="hero-footnote">
-            Runs locally on macOS with Node.js 26 and built-in Temporal arithmetic. Zero cloud accounts or off-machine telemetry.
+            Runs locally on macOS with Node.js 26, Temporal timezone math, and ChaCha20 encrypted SQLite. No cloud account required.
           </p>
         </div>
 
-        <!-- Centerpiece: Interactive Live Cadence Bench -->
-        <div class="bench-shell" aria-label="Live Cadence Bench interactive simulator">
-          <div class="bench-topbar">
-            <div class="bench-clock-group">
-              <span class="bench-indicator" id="bench-status-dot" aria-hidden="true"></span>
-              <div>
-                <div class="bench-clock" id="bench-clock-readout">2026-12-08 09:00:00 America/New_York</div>
-                <div class="bench-subtitle" id="bench-state-caption">Daemon online, 3 scheduled tasks armed</div>
+        <!-- Centerpiece: Tactile Desk Clock + Pinned Reminder Slip -->
+        <div class="desk-instrument" aria-label="Interactive alarm clock and reminder desk">
+          <div class="desk-header">
+            <div class="desk-time-readout">
+              <span class="desk-dot" id="desk-status-dot" aria-hidden="true"></span>
+              <code id="digital-clock-readout">2026-12-08 08:45:00 America/New_York</code>
+            </div>
+            <span class="desk-mode-label" id="desk-mode-label">Quiet, 3 pins set</span>
+          </div>
+
+          <div class="desk-body">
+            <!-- Physical SVG Analog Clock -->
+            <div class="clock-column">
+              <div class="clock-housing" id="clock-housing">
+                <svg
+                  class="clock-svg"
+                  id="analog-clock-svg"
+                  viewBox="0 0 260 260"
+                  role="img"
+                  aria-label="Interactive analog alarm clock with three pinned reminders"
+                >
+                  <!-- Outer anodized bezel -->
+                  <circle cx="130" cy="130" r="124" fill="#192231" />
+                  <circle cx="130" cy="130" r="115" fill="#FFFFFF" stroke="#CFD8E3" stroke-width="1.5" />
+
+                  <!-- Ticks & numbers populated mathematically by app.js -->
+                  <g id="clock-ticks"></g>
+                  <g id="clock-numerals"></g>
+
+                  <!-- Clickable alarm pins on the bezel populated by app.js -->
+                  <g id="clock-alarm-pins"></g>
+
+                  <!-- Mechanical hands -->
+                  <line
+                    id="hand-hour"
+                    x1="130" y1="138" x2="130" y2="66"
+                    stroke="#192231" stroke-width="5.2" stroke-linecap="round"
+                  />
+                  <line
+                    id="hand-minute"
+                    x1="130" y1="142" x2="130" y2="42"
+                    stroke="#192231" stroke-width="3.4" stroke-linecap="round"
+                  />
+                  <!-- Swiss station red paddle alarm/second hand -->
+                  <g id="hand-second-group">
+                    <line
+                      x1="130" y1="150" x2="130" y2="44"
+                      stroke="#D63324" stroke-width="1.8" stroke-linecap="round"
+                    />
+                    <circle cx="130" cy="48" r="5" fill="#D63324" />
+                  </g>
+                  <circle cx="130" cy="130" r="4.5" fill="#192231" />
+                  <circle cx="130" cy="130" r="1.8" fill="#FFFFFF" />
+                </svg>
+              </div>
+
+              <div class="clock-pin-legend" role="group" aria-label="Pinned alarm hours">
+                <button type="button" class="pin-chip is-selected" data-pin="portal">09:00 Offer check</button>
+                <button type="button" class="pin-chip" data-pin="bill">11:30 Cloud bill</button>
+                <button type="button" class="pin-chip" data-pin="deploy">14:00 Deploy watch</button>
               </div>
             </div>
-            <span class="bench-policy-tag" id="bench-mode-pill">Idle tick: 2.01 ms</span>
-          </div>
 
-          <div class="bench-controls" role="toolbar" aria-label="Scheduler time and trigger controls">
-            <button type="button" class="btn btn-bench" id="btn-advance-min">Advance 1 minute</button>
-            <button type="button" class="btn btn-bench" id="btn-sleep-48h">Sleep Mac 48 hours</button>
-            <button type="button" class="btn btn-bench" id="btn-ci-webhook">Send failed CI webhook</button>
-            <button type="button" class="btn btn-bench-ghost" id="btn-reset-bench">Reset bench</button>
-          </div>
+            <!-- Pinned Paper Reminder Slip -->
+            <div class="slip-column">
+              <article class="reminder-slip" id="reminder-slip" aria-live="polite">
+                <div class="slip-top">
+                  <span class="slip-pin-hole" aria-hidden="true"></span>
+                  <span class="slip-time" id="slip-alarm-time">Pinned for 09:00 EST</span>
+                  <span class="slip-badge status-armed" id="slip-status-badge">Armed</span>
+                </div>
 
-          <div class="bench-tasks" id="bench-task-list" aria-live="polite">
-            <!-- Populated by app.js -->
-          </div>
+                <h2 class="slip-title" id="slip-title">Check round 3 portal offer</h2>
+                <p class="slip-note" id="slip-note">
+                  Compare tier and fee against Tuesday's saved snapshot. Wake me with an alarm if the fee increased, and draft a reply without submitting it.
+                </p>
 
-          <div class="approval-gate" id="approval-gate" hidden>
-            <div class="approval-header">
-              <div>
-                <span class="status-badge status-amber">Waiting for human approval</span>
-                <h2 class="approval-title" id="approval-title">Proposed outside-effect action</h2>
+                <div class="slip-meta">
+                  <div>
+                    <span class="slip-meta-key">Schedule</span>
+                    <code id="slip-schedule">RRULE FREQ=DAILY (America/New_York)</code>
+                  </div>
+                  <div>
+                    <span class="slip-meta-key">If Mac was asleep</span>
+                    <code id="slip-catchup">run_once (coalesce missed rings)</code>
+                  </div>
+                </div>
+
+                <p class="slip-event-line" id="slip-event-line">
+                  Waiting quietly. Next wake-up cached in SQLite (2.01 ms idle tick).
+                </p>
+
+                <!-- Guarded Safety Latch (shown only when an outside effect is proposed) -->
+                <div class="safety-latch" id="safety-latch" hidden>
+                  <div class="latch-stripe" aria-hidden="true"></div>
+                  <div class="latch-body">
+                    <div class="latch-head">
+                      <strong>Safety latch engaged</strong>
+                      <span class="latch-tag">Blocked from MCP auto-run</span>
+                    </div>
+                    <p class="latch-desc" id="latch-desc"></p>
+                    <pre class="latch-preview"><code id="latch-payload"></code></pre>
+                    <div class="latch-hash">
+                      <span>SHA-256 input lock</span>
+                      <code id="latch-sha256"></code>
+                    </div>
+                    <div class="latch-actions">
+                      <button type="button" class="btn btn-latch-approve" id="btn-approve-latch">
+                        Flip latch and approve
+                      </button>
+                      <button type="button" class="btn btn-latch-reject" id="btn-reject-latch">
+                        Dismiss proposal
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Tactile Desk Controls -->
+              <div class="desk-controls" role="toolbar" aria-label="Bedside clock actions">
+                <button type="button" class="btn btn-clock-primary" id="btn-ring-next">Ring pinned alarm</button>
+                <button type="button" class="btn btn-clock" id="btn-sleep-night">Sleep Mac overnight (8h)</button>
+                <button type="button" class="btn btn-clock" id="btn-snooze">Snooze 10m</button>
+                <button type="button" class="btn btn-clock-ghost" id="btn-reset-clock">Reset</button>
               </div>
-              <span class="approval-policy-note">Blocked from MCP auto-execution</span>
-            </div>
-            <p class="approval-summary" id="approval-summary"></p>
-            <pre class="approval-payload"><code id="approval-payload-code"></code></pre>
-            <div class="approval-digest">
-              <span>Input digest (SHA-256)</span>
-              <code id="approval-sha256"></code>
-            </div>
-            <div class="approval-buttons">
-              <button type="button" class="btn btn-approve" id="btn-approve-proposal">Approve proposal</button>
-              <button type="button" class="btn btn-reject" id="btn-reject-proposal">Reject proposal</button>
             </div>
           </div>
 
-          <div class="bench-audit">
-            <div class="audit-bar">
-              <span class="audit-heading">Append-only audit log</span>
-              <span class="audit-integrity" id="audit-chain-status">Hash chain intact (1 entry)</span>
+          <!-- Paper Tape Audit Log -->
+          <div class="audit-tape">
+            <div class="audit-tape-head">
+              <span>Tamper-evident audit tape</span>
+              <span class="audit-tape-count" id="audit-tape-count">Hash chain verified (1 entry)</span>
             </div>
-            <ol class="audit-entries" id="bench-audit-list">
-              <!-- Populated by app.js -->
-            </ol>
+            <ol class="audit-tape-list" id="audit-tape-list"></ol>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Section 2: Three-Layer Architecture Boundary Explorer -->
-    <section class="band band-plate" id="architecture">
+    <!-- Section 2: The Analogy Map (Human Habit -> System Architecture) -->
+    <section class="band band-muted" id="analogy">
       <div class="container">
         <div class="section-intro">
-          <h2>A core that knows nothing about your domain</h2>
+          <h2>Three familiar objects, three strict system boundaries</h2>
           <p>
-            Every domain workflow lives outside the core inside common extensions or use-case packs compiled
-            against <code>agent-cadence-sdk</code>. Each build checks 51 files in <code>packages/*</code> and fails if
-            any pack concept leaks inside.
+            You already know how to trust an alarm clock and a paper reminder. Agent Cadence keeps those
+            same boundaries in code so adding a new workflow never changes the engine.
           </p>
         </div>
 
-        <div class="pack-selector" role="tablist" aria-label="Reference use-case packs">
+        <div class="analogy-ledger">
+          <div class="analogy-row">
+            <div class="analogy-human">
+              <h3>The clock face</h3>
+              <p>
+                A bedside clock knows the hour, daylight saving, and when to ring after you sleep through
+                the night. It never cares whether you are waking up for a flight or a bill.
+              </p>
+            </div>
+            <div class="analogy-engine">
+              <div class="engine-label">Use-case-agnostic core</div>
+              <p>
+                Built with Node.js 26 <code>Temporal</code> arithmetic, cron, RRULE, relative offsets, and
+                per-task sleep catch-up (<code>skip</code>, <code>run_once</code>, <code>within_window</code>,
+                <code>run_all</code>). Verified on every build: 51 files in <code>packages/*</code> with
+                0 domain or pack references.
+              </p>
+            </div>
+          </div>
+
+          <div class="analogy-row">
+            <div class="analogy-human">
+              <h3>The pinned reminder slip</h3>
+              <p>
+                You write context on a note and clip it to an hour on the bezel. Next week you can swap
+                the note for a completely different chore without buying a new clock.
+              </p>
+            </div>
+            <div class="analogy-engine">
+              <div class="engine-label">Context bundles and sandboxed packs</div>
+              <p>
+                Tasks store versioned context bundles (notes, URLs, facts, earlier snapshots). Extensions run
+                out-of-process with Node 26 <code>--permission</code> flags and per-host
+                <code>net-guard-preload</code> enforcement, reading only the files, hosts, and Keychain
+                handles you grant.
+              </p>
+            </div>
+          </div>
+
+          <div class="analogy-row">
+            <div class="analogy-human">
+              <h3>The snooze bar and safety latch</h3>
+              <p>
+                Tap snooze when you are busy, let critical alarms escalate if you miss them, and keep any
+                irreversible button under a physical cover that only your hand can lift.
+              </p>
+            </div>
+            <div class="analogy-engine">
+              <div class="engine-label">Escalation and double-locked approvals</div>
+              <p>
+                Actions declared with <code>hasOutsideEffects: true</code> are staged as proposals with a
+                SHA-256 input digest and excluded from <code>core.ai_run</code> and MCP tools. Execution
+                succeeds only after a logged human approval consumes the exact matching digest inside a
+                SQLite transaction.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Reminder Packs Deck -->
+    <section class="band" id="packs">
+      <div class="container">
+        <div class="section-intro">
+          <h2>Swap the reminder slip without touching the clockwork</h2>
+          <p>
+            Four reference packs prove the core stays domain-free. Each installs against
+            <code>agent-cadence-sdk</code> and composes shared common extensions.
+          </p>
+        </div>
+
+        <div class="pack-tabs" role="tablist" aria-label="Reference reminder packs">
           <button type="button" class="pack-tab is-active" role="tab" aria-selected="true" data-pack="portal-rounds">
             Portal revision rounds
           </button>
@@ -167,85 +322,55 @@
           </button>
         </div>
 
-        <div class="boundary-stack" aria-live="polite">
-          <div class="layer-row">
-            <div class="layer-meta">
-              <h3>Use-case pack</h3>
-              <p id="pack-kind-label">Pack with custom comparator and approval action</p>
+        <div class="pack-desk" aria-live="polite">
+          <div class="pack-detail-col">
+            <div class="pack-head">
+              <h3 id="pack-title">Portal revision rounds</h3>
+              <code id="pack-path">extensions/packs/portal-rounds</code>
             </div>
-            <div class="layer-content">
-              <div class="pack-summary-head">
-                <strong id="pack-title">Portal revision rounds</strong>
-                <code id="pack-id">extensions/packs/portal-rounds</code>
-              </div>
-              <p id="pack-description"></p>
-              <div class="token-row">
-                <span class="token-label">Granted capabilities</span>
-                <div class="chip-group" id="pack-capabilities"></div>
-              </div>
-              <div class="token-row">
-                <span class="token-label">Outside-effect gate</span>
-                <code class="gate-code" id="pack-outside-effect"></code>
-              </div>
+            <p class="pack-kind" id="pack-kind"></p>
+            <p class="pack-desc" id="pack-desc"></p>
+
+            <div class="pack-spec-row">
+              <span class="pack-spec-label">Permissions requested</span>
+              <div class="cap-list" id="pack-caps"></div>
+            </div>
+            <div class="pack-spec-row">
+              <span class="pack-spec-label">Locked behind safety latch</span>
+              <code class="latch-code" id="pack-gate"></code>
             </div>
           </div>
 
-          <div class="layer-row">
-            <div class="layer-meta">
-              <h3>Common extensions</h3>
-              <p>Shared across unrelated packs</p>
-            </div>
-            <div class="layer-content">
-              <div class="common-ext-grid" id="common-ext-grid">
-                <div class="common-ext" data-ext="browser-reader">
-                  <code>browser.read</code>
-                  <span>Extracts page status, fields, and links</span>
-                </div>
-                <div class="common-ext" data-ext="snapshot-diff">
-                  <code>snapshot.diff</code>
-                  <span>Detects changes between run snapshots</span>
-                </div>
-                <div class="common-ext" data-ext="email-trigger">
-                  <code>email.inbound_rule</code>
-                  <span>Watches maildirs with folded RFC 822 headers</span>
-                </div>
-                <div class="common-ext" data-ext="file-watch">
-                  <code>file.watch</code>
-                  <span>Monitors local files and skips temp artifacts</span>
-                </div>
-                <div class="common-ext" data-ext="webhook">
-                  <code>webhook.inbound</code>
-                  <span>Verifies HMAC-SHA256 signatures via secret handle</span>
-                </div>
-                <div class="common-ext" data-ext="macos-notifier">
-                  <code>macos.notification</code>
-                  <span>Posts macOS alerts via sandboxed host bridge</span>
-                </div>
-                <div class="common-ext" data-ext="alarm-notifier">
-                  <code>macos.alarm</code>
-                  <span>Raises high-urgency sound overrides</span>
-                </div>
+          <div class="pack-tools-col">
+            <h4>Shared common extensions composed</h4>
+            <div class="tool-grid" id="common-tool-grid">
+              <div class="tool-item" data-ext="browser-reader">
+                <code>browser.read</code>
+                <span>Reads page fields and offer status</span>
               </div>
-            </div>
-          </div>
-
-          <div class="layer-row">
-            <div class="layer-meta">
-              <h3>Use-case-agnostic core</h3>
-              <p>51 files, 0 domain imports</p>
-            </div>
-            <div class="layer-content core-primitives">
-              <div class="primitive">
-                <strong>Schedule engine</strong>
-                <span>Temporal IANA/DST math, progressive RRULE horizons, sleep catch-up, backward NTP skew protection</span>
+              <div class="tool-item" data-ext="snapshot-diff">
+                <code>snapshot.diff</code>
+                <span>Compares facts against prior runs</span>
               </div>
-              <div class="primitive">
-                <strong>Durable run queue</strong>
-                <span>Atomic SQLite IMMEDIATE slot claims, bounded queues (<code>coalesce</code>, <code>drop_oldest</code>, <code>reject</code>), crash recovery</span>
+              <div class="tool-item" data-ext="email-trigger">
+                <code>email.inbound_rule</code>
+                <span>Watches maildir with folded headers</span>
               </div>
-              <div class="primitive">
-                <strong>Process &amp; secret isolation</strong>
-                <span>Node 26 <code>--permission</code> workers, per-host <code>net-guard-preload</code>, Keychain secret redaction, double-locked approvals</span>
+              <div class="tool-item" data-ext="file-watch">
+                <code>file.watch</code>
+                <span>Watches folders and ignores temp files</span>
+              </div>
+              <div class="tool-item" data-ext="webhook">
+                <code>webhook.inbound</code>
+                <span>Checks HMAC-SHA256 via Keychain handle</span>
+              </div>
+              <div class="tool-item" data-ext="macos-notifier">
+                <code>macos.notification</code>
+                <span>Posts macOS desktop alerts</span>
+              </div>
+              <div class="tool-item" data-ext="alarm-notifier">
+                <code>macos.alarm</code>
+                <span>Plays critical sound overrides</span>
               </div>
             </div>
           </div>
@@ -253,27 +378,27 @@
       </div>
     </section>
 
-    <!-- Section 3: Measured Performance & Edge-Case Resilience -->
-    <section class="band" id="benchmarks">
+    <!-- Section 4: Measured Quartz Precision & Resilience -->
+    <section class="band band-muted" id="benchmarks">
       <div class="container">
         <div class="section-intro">
-          <h2>Sub-3ms scheduler ticks at 1,000 encrypted tasks</h2>
+          <h2>Quiet as a quartz movement, even at 5,000 reminders</h2>
           <p>
-            Batch-loaded <code>next_due_at_ms</code> fast paths, progressive RRULE search horizons, and single-transaction
-            SQLite WAL updates keep idle daemon ticks fast even with ChaCha20 encryption enabled at rest.
-            All numbers below were measured on macOS arm64 via <code>npm run bench:schedule</code>.
+            Cached <code>next_due_at_ms</code> fast paths, progressive RRULE horizons, and single-transaction
+            WAL commits keep idle checks near two milliseconds on ChaCha20-encrypted SQLite. Measured on
+            macOS arm64 via <code>npm run bench:schedule</code>.
           </p>
         </div>
 
-        <div class="perf-layout">
-          <div class="perf-table-wrap">
+        <div class="perf-grid">
+          <div class="perf-table-card">
             <table class="perf-table">
               <thead>
                 <tr>
-                  <th scope="col">Tasks</th>
-                  <th scope="col">Idle evaluateDue (p50 / p95)</th>
-                  <th scope="col">Full core tick (p50)</th>
-                  <th scope="col">getTimeline()</th>
+                  <th scope="col">Pinned tasks</th>
+                  <th scope="col">Idle check (p50 / p95)</th>
+                  <th scope="col">Full tick (p50)</th>
+                  <th scope="col">Timeline query</th>
                   <th scope="col">48h sleep catch-up</th>
                 </tr>
               </thead>
@@ -302,7 +427,7 @@
                   <td>1.07 ms</td>
                   <td>133.2 ms</td>
                 </tr>
-                <tr class="row-highlight">
+                <tr class="row-featured">
                   <td><strong>1,000</strong></td>
                   <td>
                     <div class="bar-cell">
@@ -340,41 +465,41 @@
                 </tr>
               </tbody>
             </table>
-            <p class="table-caption">
-              At 1,000 tasks, idle <code>evaluateDue</code> improved from a 442.4 ms unbatched baseline to 2.01 ms p50, and
-              <code>getTimeline()</code> improved from 288.4 ms to 1.71 ms.
+            <p class="table-note">
+              At 1,000 encrypted tasks, idle evaluation dropped from 442.4 ms to 2.01 ms p50 and
+              <code>getTimeline()</code> dropped from 288.4 ms to 1.71 ms.
             </p>
           </div>
 
-          <aside class="hardening-panel" aria-label="Restart and queue hardening guarantees">
-            <h3>Verified edge-case guarantees</h3>
-            <dl class="hardening-list">
+          <aside class="resilience-card" aria-label="Restart and queue protections">
+            <h3>What happens when your Mac restarts</h3>
+            <dl class="resilience-list">
               <div>
-                <dt>Exclusive daemon lock</dt>
+                <dt>Single daemon lock</dt>
                 <dd>
-                  <code>O_CREAT | O_EXCL</code> lockfile + HTTP health probe raises
-                  <code>DaemonAlreadyRunningError</code> on live daemons and recovers stale locks after crashes.
+                  Exclusive <code>O_CREAT | O_EXCL</code> lockfile + health check stops split-brain startups
+                  and cleans stale PID locks after power loss.
                 </dd>
               </div>
               <div>
-                <dt>No replay of outside effects</dt>
+                <dt>Interrupted proposals never replay</dt>
                 <dd>
-                  Interrupted approved proposals are marked <code>failed</code> with
-                  <code>interruptedByRestart</code> instead of blindly re-running mutations on reboot.
+                  If a crash happens mid-approval, the proposal is marked <code>failed</code> with
+                  <code>interruptedByRestart</code> instead of firing twice.
                 </dd>
               </div>
               <div>
-                <dt>Poison-pill crash bounds</dt>
+                <dt>Backward clock-skew guard</dt>
                 <dd>
-                  Runs that repeatedly crash across restarts are halted at the recovery threshold and audited as
-                  <code>run.poison_pill_aborted</code>.
+                  NTP backward jumps preserve evaluation watermarks and audit
+                  <code>clock.backward_skew_detected</code> without double-ringing.
                 </dd>
               </div>
               <div>
-                <dt>Queue backpressure policies</dt>
+                <dt>Bounded run queues</dt>
                 <dd>
-                  Per-task <code>maxQueued</code> supports <code>queue</code>, <code>coalesce</code>,
-                  <code>drop_oldest</code>, and <code>reject</code> (HTTP 429 <code>ERR_QUEUE_FULL</code>).
+                  Configure <code>queue</code>, <code>coalesce</code>, <code>drop_oldest</code>, or
+                  <code>reject</code> (HTTP 429) plus poison-pill crash limits.
                 </dd>
               </div>
             </dl>
@@ -383,20 +508,20 @@
       </div>
     </section>
 
-    <!-- Section 4: Integration & Developer Experience -->
-    <section class="band band-plate" id="integrate">
+    <!-- Section 5: Setup & Integration -->
+    <section class="band" id="integrate">
       <div class="container">
         <div class="section-intro">
-          <h2>Connect coding agents over MCP or build an extension</h2>
+          <h2>Put Agent Cadence on your desk</h2>
           <p>
-            One stdio MCP server routes automatically between an offline local SQLite core and a live background daemon,
-            while workers stay sandboxed behind explicit manifest permissions.
+            Connect Claude Code, Cursor, or any MCP client with one config block. The stdio server routes
+            automatically to your live daemon over HTTP and falls back cleanly when offline.
           </p>
         </div>
 
-        <div class="integrate-box">
-          <div class="integrate-bar">
-            <div class="code-tablist" role="tablist" aria-label="Integration examples">
+        <div class="code-workbench">
+          <div class="code-workbench-bar">
+            <div class="code-tablist" role="tablist" aria-label="Setup snippets">
               <button
                 type="button"
                 class="code-tab is-active"
@@ -413,7 +538,7 @@
                 aria-selected="false"
                 aria-controls="panel-cli"
                 tabindex="-1"
-              >CLI and launchd daemon</button>
+              >CLI and launchd</button>
               <button
                 type="button"
                 class="code-tab"
@@ -422,7 +547,7 @@
                 aria-selected="false"
                 aria-controls="panel-sdk"
                 tabindex="-1"
-              >Author an extension</button>
+              >Write a reminder pack</button>
             </div>
             <button
               type="button"
@@ -433,13 +558,12 @@
             >Copy snippet</button>
           </div>
 
-          <div class="code-panels">
-            <div class="code-panel is-active" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp">
-              <p class="panel-note">
-                Run <code>agent-cadence mcp-config</code> to emit client config. Exposes 15 tools, 5
-                <code>clock://</code> resources, and 2 prompts — omitting approval mutations by design.
-              </p>
-              <pre><code id="code-mcp">{
+          <div class="code-panel is-active" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp">
+            <p class="panel-caption">
+              Run <code>agent-cadence mcp-config</code> to generate this block. Exposes 15 tools, 5
+              <code>clock://</code> resources, and 2 prompts — never approval mutations.
+            </p>
+            <pre><code>{
   "mcpServers": {
     "agent-cadence": {
       "command": "npx",
@@ -450,31 +574,30 @@
     }
   }
 }</code></pre>
-            </div>
+          </div>
 
-            <div class="code-panel" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden>
-              <p class="panel-note">
-                Control schedules, inspect queue depth and held reasons, and approve or reject outside-effect proposals.
-              </p>
-              <pre><code id="code-cli"># Start daemon and inspect natural-language schedules
+          <div class="code-panel" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden>
+            <p class="panel-caption">
+              Schedule in plain English, inspect queued runs, snooze alerts, and approve proposals from your terminal.
+            </p>
+            <pre><code># Start local daemon and set a natural-language reminder
 agent-cadence daemon start --port 4873
 agent-cadence tasks add --title "Check status" --schedule "every weekday at 09:00 America/New_York"
 
-# Inspect live queue and grant human approval for proposed actions
+# Snooze, inspect queue, or flip the approval latch
 agent-cadence tasks queue
-agent-cadence tasks ack &lt;taskId&gt;
+agent-cadence tasks snooze &lt;taskId&gt; 10m
 agent-cadence tasks approve &lt;proposalId&gt;
 
-# Generate macOS launchd background agent plist
+# Keep the clock running across reboots with macOS launchd
 agent-cadence daemon launchd-plist &gt; ~/Library/LaunchAgents/com.agentsclock.daemon.plist</code></pre>
-            </div>
+          </div>
 
-            <div class="code-panel" role="tabpanel" id="panel-sdk" aria-labelledby="tab-sdk" hidden>
-              <p class="panel-note">
-                Workers run out-of-process with Node.js 26 <code>--permission</code> and validate with
-                <code>agent-cadence-test-kit</code>.
-              </p>
-              <pre><code id="code-sdk">import fs from "node:fs";
+          <div class="code-panel" role="tabpanel" id="panel-sdk" aria-labelledby="tab-sdk" hidden>
+            <p class="panel-caption">
+              Extensions run inside sandboxed Node.js 26 workers and verify against <code>agent-cadence-test-kit</code>.
+            </p>
+            <pre><code>import fs from "node:fs";
 import { ExtensionManifest, defineExtension } from "agent-cadence-sdk";
 
 const manifest = JSON.parse(
@@ -491,7 +614,6 @@ export default defineExtension({
     }),
   },
 });</code></pre>
-            </div>
           </div>
         </div>
       </div>

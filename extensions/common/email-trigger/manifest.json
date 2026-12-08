@@ -1,0 +1,46 @@
+{
+  "id": "common.email-trigger",
+  "name": "Email Rule Trigger & Field Extractor",
+  "version": "1.0.0",
+  "coreApiVersion": "^1.0.0",
+  "description": "Watches a granted local maildir/drop directory or ingests email payloads to trigger tasks and extract structured fields.",
+  "entrypoint": "./dist/index.js",
+  "capabilities": {
+    "filesystem": {
+      "read": []
+    }
+  },
+  "contributions": {
+    "triggers": [
+      {
+        "id": "email.inbound_rule",
+        "name": "Inbound Email Rule",
+        "description": "Matches incoming emails or maildir files by sender/subject/body regex rules.",
+        "configSchema": {
+          "type": "object",
+          "properties": {
+            "maildirPath": { "type": "string" },
+            "fromPattern": { "type": "string" },
+            "subjectPattern": { "type": "string" },
+            "bodyPattern": { "type": "string" }
+          }
+        }
+      }
+    ],
+    "contextSources": [
+      {
+        "id": "email.extract_fields",
+        "name": "Email Field Extractor",
+        "description": "Extracts structured key-value facts from trigger email content or raw EML files using regex patterns.",
+        "configSchema": {
+          "type": "object",
+          "properties": {
+            "patterns": { "type": "object" },
+            "numericKeys": { "type": "array", "items": { "type": "string" } },
+            "emlPath": { "type": "string" }
+          }
+        }
+      }
+    ]
+  }
+}

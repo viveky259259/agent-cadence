@@ -1,0 +1,94 @@
+{
+  "id": "pack.release-notes-watch",
+  "name": "Release Notes Watch (Template-Only Pack)",
+  "version": "1.0.0",
+  "coreApiVersion": "^1.0.0",
+  "description": "Zero-code template-only pack composed purely from existing common extensions and core.ai_run.",
+  "capabilities": {},
+  "contributions": {
+    "schemas": [
+      {
+        "id": "docs.page_watch_result",
+        "kind": "result",
+        "description": "Structured summary of detected page changes.",
+        "jsonSchema": {
+          "type": "object",
+          "properties": {
+            "summary": { "type": "string" },
+            "severity": { "type": "string", "enum": ["info", "warn", "critical"] },
+            "recommendedMove": { "type": "string" }
+          },
+          "required": ["summary", "severity"]
+        }
+      }
+    ],
+    "templates": [
+      {
+        "id": "docs.page_change_watch",
+        "name": "Page Change Watch",
+        "description": "Monitors a web page selector for changes and summarizes updates with Claude Sonnet 5.5.",
+        "defaultTags": ["release-notes"],
+        "resultSchemaId": "docs.page_watch_result",
+        "schedules": [
+          {
+            "id": "daily-check",
+            "kind": "cron",
+            "expr": "0 9 * * *",
+            "timezone": "UTC",
+            "catchUp": { "mode": "run_once" }
+          }
+        ],
+        "contextSources": [
+          {
+            "sourceId": "snapshot.previous",
+            "config": { "keys": ["page.latestVersion", "page.notes"] }
+          },
+          {
+            "sourceId": "browser.read",
+            "config": {
+              "url": "{{targetUrl}}",
+              "profile": "default",
+              "selectors": {
+                "page.latestVersion": "#latest-version",
+                "page.notes": "#release-notes"
+              }
+            }
+          }
+        ],
+        "pipeline": [
+          {
+            "id": "diff-page",
+            "kind": "comparator",
+            "refId": "snapshot.diff",
+            "input": {
+              "keys": ["page.latestVersion", "page.notes"],
+              "severityOnChange": "warn"
+            }
+          },
+          {
+            "id": "summarize-diff",
+            "kind": "action",
+            "refId": "core.ai_run",
+            "when": { "minSeverity": "warn" },
+            "input": {
+              "model": "claude-sonnet-5-5",
+              "prompt": "Summarize the release notes changes found in the page diff.",
+              "resultSchemaId": "docs.page_watch_result"
+            }
+          }
+        ],
+        "escalationPolicy": {
+          "triggerOnSeverity": "warn",
+          "requireAcknowledgement": false,
+          "stages": [
+            {
+              "afterMinutes": 0,
+              "notifierId": "macos.notification",
+              "recipient": "subscriber"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

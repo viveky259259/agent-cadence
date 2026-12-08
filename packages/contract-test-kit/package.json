@@ -1,0 +1,45 @@
+{
+  "name": "@agents-clock/contract-test-kit",
+  "version": "1.0.0",
+  "description": "Contract compliance test runner for Agents Clock extensions",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/viveky259259/agents-clock.git",
+    "directory": "packages/contract-test-kit"
+  },
+  "homepage": "https://github.com/viveky259259/agents-clock#readme",
+  "bugs": {
+    "url": "https://github.com/viveky259259/agents-clock/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "bin": {
+    "agents-clock-contract-test": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@agents-clock/core": "1.0.0",
+    "@agents-clock/extension-sdk": "1.0.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "common.webhook",
+  "name": "Webhook Trigger & HTTP Actions",
+  "version": "1.0.0",
+  "coreApiVersion": "^1.0.0",
+  "description": "Generic inbound webhook trigger (with optional HMAC verification) and read-only / approval-gated HTTP actions.",
+  "entrypoint": "./dist/index.js",
+  "capabilities": {
+    "network": ["127.0.0.1:*"],
+    "secrets": [],
+    "outsideEffects": true
+  },
+  "contributions": {
+    "triggers": [
+      {
+        "id": "webhook.inbound",
+        "name": "Inbound Webhook",
+        "description": "Accepts HTTP webhook payloads and routes them to matching event-driven tasks."
+      }
+    ],
+    "actions": [
+      {
+        "id": "http.get",
+        "name": "Read-Only HTTP GET",
+        "description": "Performs a read-only HTTP GET request to an authorized endpoint.",
+        "hasOutsideEffects": false,
+        "exposeAsAiTool": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": { "type": "string" },
+            "headers": { "type": "object" }
+          },
+          "required": ["url"]
+        }
+      },
+      {
+        "id": "http.mutate",
+        "name": "Mutating HTTP Request",
+        "description": "Sends a state-changing POST/PUT/PATCH/DELETE request after explicit human approval.",
+        "hasOutsideEffects": true,
+        "exposeAsAiTool": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": { "type": "string" },
+            "method": { "type": "string", "enum": ["POST", "PUT", "PATCH", "DELETE"] },
+            "body": { "type": "object" },
+            "headers": { "type": "object" }
+          },
+          "required": ["url", "method"]
+        }
+      }
+    ]
+  }
+}

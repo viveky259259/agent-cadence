@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agents Clock — Local Task & Timing Engine</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" id="live-dot"></span>
+      <div>
+        <h1>Agents Clock</h1>
+        <p class="subtitle">Local-first task, schedule &amp; capability engine</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="audit-badge" class="badge badge-neutral">Audit: unchecked</span>
+      <button id="btn-verify-audit" class="btn btn-secondary">Verify Audit Chain</button>
+      <button id="btn-new-task" class="btn btn-primary">+ New Task</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="col-left">
+      <div class="card">
+        <div class="card-header">
+          <h2>Needs Attention</h2>
+          <span id="attention-count" class="badge badge-warn">0</span>
+        </div>
+        <div id="attention-list" class="stack"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Timeline &amp; Tasks</h2>
+          <select id="state-filter" class="select">
+            <option value="">All states</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="running">Running</option>
+            <option value="waiting_for_acknowledgement">Waiting Ack</option>
+            <option value="waiting_for_approval">Waiting Approval</option>
+            <option value="snoozed">Snoozed</option>
+            <option value="done">Done</option>
+            <option value="failed">Failed</option>
+          </select>
+        </div>
+        <div id="timeline-list" class="stack"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Extensions &amp; Templates</h2>
+          <span id="ext-count" class="badge badge-neutral">0</span>
+        </div>
+        <div id="extensions-list" class="stack"></div>
+      </div>
+    </section>
+
+    <section class="col-right">
+      <div id="task-detail-empty" class="card empty-state">
+        <h2>Select a task</h2>
+        <p>Inspect context bundle versions, run logs, AI transcripts, approvals, and extension UI panels.</p>
+      </div>
+      <div id="task-detail" class="stack hidden"></div>
+    </section>
+  </main>
+
+  <dialog id="new-task-modal" class="modal">
+    <form id="new-task-form" class="modal-body">
+      <h3>Create Task</h3>
+      <label>
+        Template (optional)
+        <select id="nt-template" class="input"></select>
+      </label>
+      <label>
+        Title
+        <input id="nt-title" class="input" required placeholder="Task title" />
+      </label>
+      <label>
+        Schedule (natural language, e.g. "in 5 minutes" or "every weekday at 09:00")
+        <input id="nt-schedule" class="input" placeholder="every 15 minutes" />
+      </label>
+      <label>
+        Timezone (IANA)
+        <input id="nt-timezone" class="input" value="UTC" />
+      </label>
+      <label>
+        Initial Facts (JSON object)
+        <textarea id="nt-facts" class="input" rows="4">{}</textarea>
+      </label>
+      <div class="modal-footer">
+        <button type="button" id="nt-cancel" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

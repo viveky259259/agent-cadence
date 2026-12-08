@@ -1,0 +1,49 @@
+{
+  "id": "common.browser-reader",
+  "name": "Browser & Web Page Reader",
+  "version": "1.0.0",
+  "coreApiVersion": "^1.0.0",
+  "description": "Reads structured fields from web pages or local HTTP endpoints under declared network & browser profile capabilities.",
+  "entrypoint": "./dist/index.js",
+  "capabilities": {
+    "network": ["127.0.0.1:*"],
+    "browserProfiles": ["default"]
+  },
+  "contributions": {
+    "contextSources": [
+      {
+        "id": "browser.read",
+        "name": "Browser Page Reader",
+        "description": "Fetches a URL using an authorized browser profile and extracts CSS selectors or JSON paths into context facts.",
+        "configSchema": {
+          "type": "object",
+          "properties": {
+            "url": { "type": "string" },
+            "profile": { "type": "string" },
+            "selectors": { "type": "object" },
+            "numericKeys": { "type": "array", "items": { "type": "string" } }
+          },
+          "required": ["url"]
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "browser.extract",
+        "name": "Read-Only Browser Page Extract",
+        "description": "Read-only extraction of text or selectors from an authorized URL.",
+        "hasOutsideEffects": false,
+        "exposeAsAiTool": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": { "type": "string" },
+            "profile": { "type": "string" },
+            "selectors": { "type": "object" }
+          },
+          "required": ["url"]
+        }
+      }
+    ]
+  }
+}

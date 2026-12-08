@@ -1,0 +1,64 @@
+{
+  "id": "common.snapshot-diff",
+  "name": "Snapshot Diff & Comparators",
+  "version": "1.0.0",
+  "coreApiVersion": "^1.0.0",
+  "description": "Generic snapshot retrieval, diffing, threshold, and declarative ruleset comparators.",
+  "entrypoint": "./dist/index.js",
+  "capabilities": {},
+  "contributions": {
+    "contextSources": [
+      {
+        "id": "snapshot.previous",
+        "name": "Previous Run Snapshot",
+        "description": "Populates facts['snapshot.previous'] from the previous completed run's snapshot.",
+        "configSchema": {
+          "type": "object",
+          "properties": {
+            "keys": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    ],
+    "comparators": [
+      {
+        "id": "snapshot.diff",
+        "name": "Snapshot Diff",
+        "description": "Compares watched keys against the previous run snapshot and emits severity on changes.",
+        "configSchema": {
+          "type": "object",
+          "properties": {
+            "keys": { "type": "array", "items": { "type": "string" } },
+            "severityOnChange": { "type": "string", "enum": ["info", "warn", "critical"] }
+          }
+        }
+      },
+      {
+        "id": "threshold.check",
+        "name": "Numeric Threshold Check",
+        "description": "Evaluates a numeric fact against gt/gte/lt/lte bounds.",
+        "configSchema": {
+          "type": "object",
+          "properties": {
+            "factKey": { "type": "string" },
+            "op": { "type": "string", "enum": ["gt", "gte", "lt", "lte"] },
+            "value": { "type": "number" },
+            "severityOnMatch": { "type": "string", "enum": ["info", "warn", "critical"] }
+          },
+          "required": ["factKey", "op", "value"]
+        }
+      },
+      {
+        "id": "ruleset.eval",
+        "name": "Declarative Ruleset Evaluator",
+        "description": "Evaluates declarative comparison rules on task facts.",
+        "configSchema": {
+          "type": "object",
+          "properties": {
+            "rules": { "type": "array" }
+          }
+        }
+      }
+    ]
+  }
+}

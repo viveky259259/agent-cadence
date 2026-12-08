@@ -1,0 +1,138 @@
+{
+  "id": "pack.bill-renewal",
+  "name": "Bill & Renewal Due Pack",
+  "version": "1.0.0",
+  "coreApiVersion": "^1.0.0",
+  "description": "Reads bill due dates and amounts from emails or files, schedules N-day reminders, alarms on the due day, and proposes 'mark paid' for human approval.",
+  "entrypoint": "./dist/index.js",
+  "capabilities": {
+    "filesystem": {
+      "read": [],
+      "write": []
+    },
+    "outsideEffects": true
+  },
+  "contributions": {
+    "schemas": [
+      {
+        "id": "billing.obligation_bundle",
+        "kind": "bundle",
+        "description": "Structured bill & renewal fields.",
+        "jsonSchema": {
+          "type": "object",
+          "properties": {
+            "bill.vendor": { "type": "string" },
+            "bill.amount": { "type": "number" },
+            "bill.currency": { "type": "string" },
+            "bill.dueDate": { "type": "string" },
+            "bill.paid": { "type": "boolean" },
+            "bill.remindDaysBefore": { "type": "number" },
+            "bill.ledgerPath": { "type": "string" },
+            "bill.filePath": { "type": "string" }
+          }
+        }
+      }
+    ],
+    "comparators": [
+      {
+        "id": "billing.due_check",
+        "name": "Bill Due Date Comparator",
+        "description": "Checks bill payment status against dueDate and remindDaysBefore, schedules reminder/due checks, and proposes mark_paid."
+      }
+    ],
+    "actions": [
+      {
+        "id": "billing.mark_paid",
+        "name": "Mark Bill Paid",
+        "description": "Appends a paid receipt entry to the authorized ledger file and marks the bill paid.",
+        "hasOutsideEffects": true,
+        "exposeAsAiTool": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "vendor": { "type": "string" },
+            "amount": { "type": "number" },
+            "currency": { "type": "string" },
+            "dueDate": { "type": "string" },
+            "ledgerPath": { "type": "string" }
+          },
+          "required": ["vendor", "amount", "dueDate"]
+        }
+      }
+    ],
+    "templates": [
+      {
+        "id": "billing.bill_due",
+        "name": "Bill & Renewal Due",
+        "description": "Extracts bill due date and amount from email or file, reminds N days before, alarms on due day, and proposes mark_paid.",
+        "defaultTags": ["billing"],
+        "bundleSchemaIds": ["billing.obligation_bundle"],
+        "schedules": [
+          {
+            "id": "bill-email-trigger",
+            "kind": "event",
+            "triggerId": "email.inbound_rule"
+          },
+          {
+            "id": "bill-file-trigger",
+            "kind": "event",
+            "triggerId": "file.watch"
+          }
+        ],
+        "contextSources": [
+          {
+            "sourceId": "email.extract_fields",
+            "config": {
+              "patterns": {
+                "bill.vendor": "^Vendor:\\s*(.+)$",
+                "bill.amount": "^Amount:\\s*\\$?([0-9]+(?:\\.[0-9]+)?)$",
+                "bill.dueDate": "^Due(?:\\s*Date)?:\\s*([0-9]{4}-[0-9]{2}-[0-9]{2})$"
+              },
+              "numericKeys": ["bill.amount"]
+            }
+          },
+          {
+            "sourceId": "file.read_structured",
+            "config": {
+              "pathFactKey": "bill.filePath"
+            }
+          }
+        ],
+        "pipeline": [
+          {
+            "id": "check-bill-due",
+            "kind": "comparator",
+            "refId": "billing.due_check"
+          }
+        ],
+        "escalationPolicy": {
+          "triggerOnSeverity": "warn",
+          "requireAcknowledgement": true,
+          "stages": [
+            {
+              "afterMinutes": 0,
+              "minSeverity": "critical",
+              "notifierId": "macos.alarm",
+              "recipient": "payer"
+            },
+            {
+              "afterMinutes": 0,
+              "minSeverity": "warn",
+              "notifierId": "macos.notification",
+              "recipient": "payer"
+            }
+          ]
+        }
+      }
+    ],
+    "uiPanels": [
+      {
+        "id": "billing.ledger_panel",
+        "name": "Bill & Renewal Status",
+        "description": "Displays obligation amount, due date, days remaining, and payment state.",
+        "slot": "task_detail",
+        "matchTagsOrSchemas": ["billing", "billing.obligation_bundle"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "common.macos-notifier",
+  "name": "macOS Notification Notifier",
+  "version": "1.0.0",
+  "coreApiVersion": "^1.0.0",
+  "description": "Delivers task alerts as macOS notifications (and structured delivery receipts).",
+  "entrypoint": "./dist/index.js",
+  "capabilities": {
+    "filesystem": {
+      "write": []
+    }
+  },
+  "contributions": {
+    "notifiers": [
+      {
+        "id": "macos.notification",
+        "name": "macOS Notification Center",
+        "description": "Formats macOS User Notification Center alerts and records delivery receipts.",
+        "supportsAlarmSound": false
+      }
+    ]
+  }
+}

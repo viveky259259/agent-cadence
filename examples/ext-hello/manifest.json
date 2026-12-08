@@ -1,0 +1,50 @@
+{
+  "id": "example.hello",
+  "name": "Hello Example Extension",
+  "version": "1.0.0",
+  "coreApiVersion": "^1.0.0",
+  "description": "Minimal hello extension demonstrating the public Extension SDK contract.",
+  "entrypoint": "./dist/index.js",
+  "capabilities": {},
+  "contributions": {
+    "actions": [
+      {
+        "id": "hello.greet",
+        "name": "Greet",
+        "description": "Emits a friendly greeting fact.",
+        "hasOutsideEffects": false,
+        "exposeAsAiTool": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" }
+          }
+        }
+      }
+    ],
+    "templates": [
+      {
+        "id": "hello.daily_ping",
+        "name": "Hello Daily Ping",
+        "description": "Minimal hello template.",
+        "defaultTags": ["hello"],
+        "schedules": [
+          {
+            "id": "daily-hello",
+            "kind": "cron",
+            "expr": "0 9 * * *",
+            "timezone": "UTC"
+          }
+        ],
+        "pipeline": [
+          {
+            "id": "greet-step",
+            "kind": "action",
+            "refId": "hello.greet",
+            "input": { "name": "world" }
+          }
+        ]
+      }
+    ]
+  }
+}

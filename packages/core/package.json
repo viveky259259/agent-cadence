@@ -1,0 +1,48 @@
+{
+  "name": "@agents-clock/core",
+  "version": "1.0.0",
+  "description": "Use-case-agnostic scheduling, durable run queue, approval enforcement, and encrypted storage core for Agents Clock",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/viveky259259/agents-clock.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/viveky259259/agents-clock#readme",
+  "bugs": {
+    "url": "https://github.com/viveky259259/agents-clock/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@agents-clock/extension-sdk": "1.0.0",
+    "@anthropic-ai/claude-agent-sdk": "0.3.337",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "better-sqlite3-multiple-ciphers": "^13.2.0",
+    "chrono-node": "^2.10.3",
+    "cron-parser": "^5.10.7",
+    "rrule": "^2.8.1",
+    "semver": "^7.8.6",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "references": [
+    { "path": "../extension-sdk" },
+    { "path": "../ui" },
+    { "path": "../core" },
+    { "path": "../mcp" }
+  ],
+  "include": ["src/**/*.ts"]
+}

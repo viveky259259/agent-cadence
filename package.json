@@ -1,0 +1,51 @@
+{
+  "name": "agents-clock-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "extensions/common/*",
+    "extensions/packs/*",
+    "examples/*"
+  ],
+  "scripts": {
+    "build:core-only": "tsc -b packages/extension-sdk packages/core",
+    "build": "tsc -b",
+    "build:tests": "tsc -p tsconfig.tests.json",
+    "test:core": "node --test dist-tests/core/*.test.js",
+    "test:contracts": "node --test dist-tests/contracts/*.test.js",
+    "test:isolation": "node --test dist-tests/isolation/*.test.js",
+    "test:e2e": "node --test dist-tests/e2e/*.test.js",
+    "test": "npm run build && npm run build:tests && node --test dist-tests/core/*.test.js dist-tests/contracts/*.test.js dist-tests/isolation/*.test.js dist-tests/e2e/*.test.js",
+    "bench:schedule": "node scripts/benchmark-scheduling.mjs",
+    "publish:npm": "bash scripts/publish-npm.sh",
+    "publish:npm:dry-run": "bash scripts/publish-npm.sh --dry-run",
+    "verify": "bash scripts/verify.sh"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.337",
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@cfworker/json-schema": "^4.1.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "better-sqlite3-multiple-ciphers": "^13.2.0",
+    "cheerio": "^1.2.0",
+    "chrono-node": "^2.10.3",
+    "commander": "^15.1.0",
+    "cron-parser": "^5.10.7",
+    "rrule": "^2.8.1",
+    "semver": "^7.8.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.11",
+    "@types/semver": "^7.8.0",
+    "typescript": "^5.9.3"
+  }
+}

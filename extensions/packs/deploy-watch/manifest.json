@@ -1,0 +1,148 @@
+{
+  "id": "pack.deploy-watch",
+  "name": "Deploy & CI Watch Pack",
+  "version": "1.0.0",
+  "coreApiVersion": "^1.0.0",
+  "description": "Subscribes to CI/deploy webhook events, triages failures with AI log summarization, proposes rerun/fix for approval, and escalates unacknowledged incidents.",
+  "entrypoint": "./dist/index.js",
+  "capabilities": {
+    "network": ["127.0.0.1:*"],
+    "outsideEffects": true
+  },
+  "contributions": {
+    "schemas": [
+      {
+        "id": "ops.deploy_bundle",
+        "kind": "bundle",
+        "description": "Deploy & CI watch task context schema.",
+        "jsonSchema": {
+          "type": "object",
+          "properties": {
+            "source": { "type": "string" },
+            "deploy.service": { "type": "string" },
+            "deploy.rerunUrl": { "type": "string" }
+          }
+        }
+      },
+      {
+        "id": "ops.ai_triage_result",
+        "kind": "result",
+        "description": "Structured AI log summary and proposed remediation.",
+        "jsonSchema": {
+          "type": "object",
+          "properties": {
+            "summary": { "type": "string" },
+            "severity": { "type": "string", "enum": ["info", "warn", "critical"] },
+            "likelyCause": { "type": "string" },
+            "proposedActions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "actionId": { "type": "string" },
+                  "title": { "type": "string" },
+                  "reason": { "type": "string" },
+                  "preview": { "type": "object" },
+                  "input": { "type": "object" }
+                },
+                "required": ["actionId", "title", "reason", "preview", "input"]
+              }
+            }
+          },
+          "required": ["summary", "severity"]
+        }
+      }
+    ],
+    "comparators": [
+      {
+        "id": "ops.pipeline_status_check",
+        "name": "Pipeline Status Comparator",
+        "description": "Inspects webhook CI/deploy payload and marks failures critical."
+      }
+    ],
+    "actions": [
+      {
+        "id": "ops.rerun_pipeline",
+        "name": "Rerun CI/Deploy Pipeline",
+        "description": "Triggers a pipeline rerun on the target endpoint after human approval.",
+        "hasOutsideEffects": true,
+        "exposeAsAiTool": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "rerunUrl": { "type": "string" },
+            "pipelineId": { "type": "string" },
+            "service": { "type": "string" },
+            "reason": { "type": "string" }
+          },
+          "required": ["rerunUrl", "pipelineId"]
+        }
+      }
+    ],
+    "templates": [
+      {
+        "id": "ops.deploy_watch",
+        "name": "Deploy / CI Watch",
+        "description": "Watches CI webhook events; on failure summarizes logs via AI, proposes rerun/fix, and escalates until acknowledged.",
+        "defaultTags": ["deploy-watch"],
+        "bundleSchemaIds": ["ops.deploy_bundle"],
+        "resultSchemaId": "ops.ai_triage_result",
+        "schedules": [
+          {
+            "id": "ci-webhook",
+            "kind": "event",
+            "triggerId": "webhook.inbound",
+            "filter": { "source": "ci" }
+          }
+        ],
+        "pipeline": [
+          {
+            "id": "status-check",
+            "kind": "comparator",
+            "refId": "ops.pipeline_status_check"
+          },
+          {
+            "id": "ai-triage",
+            "kind": "action",
+            "refId": "core.ai_run",
+            "when": { "minSeverity": "critical" },
+            "input": {
+              "model": "claude-opus-5-5",
+              "prompt": "Summarize the CI/deploy failure logs, identify likely cause, and propose ops.rerun_pipeline or a safe remediation step for approval.",
+              "resultSchemaId": "ops.ai_triage_result"
+            }
+          }
+        ],
+        "escalationPolicy": {
+          "triggerOnSeverity": "critical",
+          "requireAcknowledgement": true,
+          "stages": [
+            {
+              "afterMinutes": 0,
+              "repeatEveryMinutes": 5,
+              "maxRepeats": 2,
+              "notifierId": "macos.notification",
+              "recipient": "oncall-primary"
+            },
+            {
+              "afterMinutes": 15,
+              "repeatEveryMinutes": 5,
+              "maxRepeats": 3,
+              "notifierId": "macos.alarm",
+              "recipient": "oncall-lead"
+            }
+          ]
+        }
+      }
+    ],
+    "uiPanels": [
+      {
+        "id": "ops.incident_timeline",
+        "name": "Deploy & CI Incident Timeline",
+        "description": "Timeline of CI pipeline events and AI triage summaries.",
+        "slot": "task_detail",
+        "matchTagsOrSchemas": ["deploy-watch", "ops.deploy_bundle"]
+      }
+    ]
+  }
+}

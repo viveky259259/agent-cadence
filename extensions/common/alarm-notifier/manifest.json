@@ -1,0 +1,23 @@
+{
+  "id": "common.alarm-notifier",
+  "name": "macOS Alarm Sound Notifier",
+  "version": "1.0.0",
+  "coreApiVersion": "^1.0.0",
+  "description": "Triggers high-priority macOS audible alarm notifications for critical escalations.",
+  "entrypoint": "./dist/index.js",
+  "capabilities": {
+    "filesystem": {
+      "write": []
+    }
+  },
+  "contributions": {
+    "notifiers": [
+      {
+        "id": "macos.alarm",
+        "name": "macOS Audible Alarm",
+        "description": "Triggers an audible Sosumi/Glass alarm sound with persistent alert metadata.",
+        "supportsAlarmSound": true
+      }
+    ]
+  }
+}

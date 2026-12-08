@@ -1,0 +1,13 @@
+{
+  "name": "@agents-clock/common-browser-reader",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@agents-clock/extension-sdk": "1.0.0",
+    "cheerio": "^1.2.0"
+  }
+}

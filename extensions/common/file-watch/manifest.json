@@ -1,0 +1,29 @@
+{
+  "id": "common.file-watch",
+  "name": "File Watch & Structured Reader",
+  "version": "1.0.0",
+  "coreApiVersion": "^1.0.0",
+  "description": "Watches granted local files or directories and parses structured JSON or Key:Value files.",
+  "entrypoint": "./dist/index.js",
+  "capabilities": {
+    "filesystem": {
+      "read": []
+    }
+  },
+  "contributions": {
+    "triggers": [
+      {
+        "id": "file.watch",
+        "name": "Local File Watcher",
+        "description": "Emits task.due when a granted file or directory entry is created or updated."
+      }
+    ],
+    "contextSources": [
+      {
+        "id": "file.read_structured",
+        "name": "Structured File Reader",
+        "description": "Reads JSON or Key: Value records from a granted file path into context facts."
+      }
+    ]
+  }
+}

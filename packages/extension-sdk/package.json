@@ -1,0 +1,40 @@
+{
+  "name": "@agents-clock/extension-sdk",
+  "version": "1.0.0",
+  "description": "Public contracts, worker runtime, and sandbox bootstrap for Agents Clock extensions",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/viveky259259/agents-clock.git",
+    "directory": "packages/extension-sdk"
+  },
+  "homepage": "https://github.com/viveky259259/agents-clock#readme",
+  "bugs": {
+    "url": "https://github.com/viveky259259/agents-clock/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "semver": "^7.8.6"
+  }
+}

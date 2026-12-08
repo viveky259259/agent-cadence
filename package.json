@@ -22,6 +22,7 @@
     "test:e2e": "node --test dist-tests/e2e/*.test.js",
     "test": "npm run build && npm run build:tests && node --test dist-tests/core/*.test.js dist-tests/contracts/*.test.js dist-tests/isolation/*.test.js dist-tests/e2e/*.test.js",
     "bench:schedule": "node scripts/benchmark-scheduling.mjs",
+    "preview:site": "node scripts/preview-website.mjs",
     "publish:npm": "bash scripts/publish-npm.sh",
     "publish:npm:dry-run": "bash scripts/publish-npm.sh --dry-run",
     "verify": "bash scripts/verify.sh"

@@ -105,8 +105,9 @@ Coding agents connected via MCP can discover extensions/templates, create tasks,
 3. **[extensions/packs/deploy-watch](extensions/packs/deploy-watch/manifest.json)**: Subscribes to `webhook.inbound` pipeline events, triages failures with `core.ai_run` (`claude-opus-5-5`), proposes `ops.rerun_pipeline` for approval, and escalates unacknowledged alerts across stages.
 4. **[extensions/packs/release-notes-watch](extensions/packs/release-notes-watch/manifest.json)**: Zero-code template-only pack (`manifest.json` only) monitoring web page updates and summarizing diffs with `claude-sonnet-5-5`.
 
-## Documentation
+## Documentation & Website
 
+- Preview the static product site locally (`http://127.0.0.1:4173`): `npm run preview:site` ([website/index.html](website/index.html), GitHub Pages workflow in [.github/workflows/pages.yml](.github/workflows/pages.yml))
 - [Design Note: Core/Extension Boundary & Trade-offs](docs/design-note.md)
 - [Extension Author Guide](docs/extension-author-guide.md)
 - [Public API Reference](docs/api-reference.md)

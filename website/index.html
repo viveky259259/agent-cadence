@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Cadence — Local task and timing engine for macOS</title>
+  <meta
+    name="description"
+    content="Local-first macOS task-and-timing engine whose core knows nothing about your use case, with sandboxed extensions, MCP integration, and human-gated outside effects."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#">
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.6" />
+          <path d="M12 5.2v2.1M18.8 12h-2.1M12 18.8v-2.1M5.2 12h2.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M12 12L15.8 8.2" stroke="#1D4ED8" stroke-width="1.9" stroke-linecap="round" />
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+        </svg>
+        <span class="brand-name">Agent Cadence</span>
+        <span class="version-pill">v1.0.0</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#architecture">Architecture</a>
+        <a href="#benchmarks">Performance</a>
+        <a href="#integrate">Integrate</a>
+        <a
+          class="nav-github"
+          href="https://github.com/viveky259259/agent-cadence"
+          target="_blank"
+          rel="noopener noreferrer"
+        >GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero + Live Cadence Bench -->
+    <section class="hero-band">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1>Schedule work for coding agents. Approve outside effects yourself.</h1>
+          <p class="hero-lead">
+            A local-first macOS task-and-timing engine whose core knows nothing about your use case.
+            Combine IANA timezone schedules, sleep catch-up, capability-sandboxed extensions, ChaCha20
+            encrypted SQLite storage, and a Model Context Protocol server that cannot approve its own
+            mutations.
+          </p>
+
+          <div class="hero-actions">
+            <div class="install-box">
+              <code id="hero-install-cmd">npx agent-cadence --help</code>
+              <button
+                type="button"
+                class="btn btn-primary copy-btn"
+                data-copy-target="#hero-install-cmd"
+                data-label-default="Copy command"
+                data-label-copied="Copied command"
+              >Copy command</button>
+            </div>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/viveky259259/agent-cadence"
+              target="_blank"
+              rel="noopener noreferrer"
+            >View on GitHub</a>
+          </div>
+
+          <p class="hero-footnote">
+            Runs locally on macOS with Node.js 26 and built-in Temporal arithmetic. Zero cloud accounts or off-machine telemetry.
+          </p>
+        </div>
+
+        <!-- Centerpiece: Interactive Live Cadence Bench -->
+        <div class="bench-shell" aria-label="Live Cadence Bench interactive simulator">
+          <div class="bench-topbar">
+            <div class="bench-clock-group">
+              <span class="bench-indicator" id="bench-status-dot" aria-hidden="true"></span>
+              <div>
+                <div class="bench-clock" id="bench-clock-readout">2026-12-08 09:00:00 America/New_York</div>
+                <div class="bench-subtitle" id="bench-state-caption">Daemon online, 3 scheduled tasks armed</div>
+              </div>
+            </div>
+            <span class="bench-policy-tag" id="bench-mode-pill">Idle tick: 2.01 ms</span>
+          </div>
+
+          <div class="bench-controls" role="toolbar" aria-label="Scheduler time and trigger controls">
+            <button type="button" class="btn btn-bench" id="btn-advance-min">Advance 1 minute</button>
+            <button type="button" class="btn btn-bench" id="btn-sleep-48h">Sleep Mac 48 hours</button>
+            <button type="button" class="btn btn-bench" id="btn-ci-webhook">Send failed CI webhook</button>
+            <button type="button" class="btn btn-bench-ghost" id="btn-reset-bench">Reset bench</button>
+          </div>
+
+          <div class="bench-tasks" id="bench-task-list" aria-live="polite">
+            <!-- Populated by app.js -->
+          </div>
+
+          <div class="approval-gate" id="approval-gate" hidden>
+            <div class="approval-header">
+              <div>
+                <span class="status-badge status-amber">Waiting for human approval</span>
+                <h2 class="approval-title" id="approval-title">Proposed outside-effect action</h2>
+              </div>
+              <span class="approval-policy-note">Blocked from MCP auto-execution</span>
+            </div>
+            <p class="approval-summary" id="approval-summary"></p>
+            <pre class="approval-payload"><code id="approval-payload-code"></code></pre>
+            <div class="approval-digest">
+              <span>Input digest (SHA-256)</span>
+              <code id="approval-sha256"></code>
+            </div>
+            <div class="approval-buttons">
+              <button type="button" class="btn btn-approve" id="btn-approve-proposal">Approve proposal</button>
+              <button type="button" class="btn btn-reject" id="btn-reject-proposal">Reject proposal</button>
+            </div>
+          </div>
+
+          <div class="bench-audit">
+            <div class="audit-bar">
+              <span class="audit-heading">Append-only audit log</span>
+              <span class="audit-integrity" id="audit-chain-status">Hash chain intact (1 entry)</span>
+            </div>
+            <ol class="audit-entries" id="bench-audit-list">
+              <!-- Populated by app.js -->
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Three-Layer Architecture Boundary Explorer -->
+    <section class="band band-plate" id="architecture">
+      <div class="container">
+        <div class="section-intro">
+          <h2>A core that knows nothing about your domain</h2>
+          <p>
+            Every domain workflow lives outside the core inside common extensions or use-case packs compiled
+            against <code>agent-cadence-sdk</code>. Each build checks 51 files in <code>packages/*</code> and fails if
+            any pack concept leaks inside.
+          </p>
+        </div>
+
+        <div class="pack-selector" role="tablist" aria-label="Reference use-case packs">
+          <button type="button" class="pack-tab is-active" role="tab" aria-selected="true" data-pack="portal-rounds">
+            Portal revision rounds
+          </button>
+          <button type="button" class="pack-tab" role="tab" aria-selected="false" data-pack="bill-renewal">
+            Bill and renewal due
+          </button>
+          <button type="button" class="pack-tab" role="tab" aria-selected="false" data-pack="deploy-watch">
+            Deploy watch
+          </button>
+          <button type="button" class="pack-tab" role="tab" aria-selected="false" data-pack="release-notes">
+            Release notes watch (zero code)
+          </button>
+        </div>
+
+        <div class="boundary-stack" aria-live="polite">
+          <div class="layer-row">
+            <div class="layer-meta">
+              <h3>Use-case pack</h3>
+              <p id="pack-kind-label">Pack with custom comparator and approval action</p>
+            </div>
+            <div class="layer-content">
+              <div class="pack-summary-head">
+                <strong id="pack-title">Portal revision rounds</strong>
+                <code id="pack-id">extensions/packs/portal-rounds</code>
+              </div>
+              <p id="pack-description"></p>
+              <div class="token-row">
+                <span class="token-label">Granted capabilities</span>
+                <div class="chip-group" id="pack-capabilities"></div>
+              </div>
+              <div class="token-row">
+                <span class="token-label">Outside-effect gate</span>
+                <code class="gate-code" id="pack-outside-effect"></code>
+              </div>
+            </div>
+          </div>
+
+          <div class="layer-row">
+            <div class="layer-meta">
+              <h3>Common extensions</h3>
+              <p>Shared across unrelated packs</p>
+            </div>
+            <div class="layer-content">
+              <div class="common-ext-grid" id="common-ext-grid">
+                <div class="common-ext" data-ext="browser-reader">
+                  <code>browser.read</code>
+                  <span>Extracts page status, fields, and links</span>
+                </div>
+                <div class="common-ext" data-ext="snapshot-diff">
+                  <code>snapshot.diff</code>
+                  <span>Detects changes between run snapshots</span>
+                </div>
+                <div class="common-ext" data-ext="email-trigger">
+                  <code>email.inbound_rule</code>
+                  <span>Watches maildirs with folded RFC 822 headers</span>
+                </div>
+                <div class="common-ext" data-ext="file-watch">
+                  <code>file.watch</code>
+                  <span>Monitors local files and skips temp artifacts</span>
+                </div>
+                <div class="common-ext" data-ext="webhook">
+                  <code>webhook.inbound</code>
+                  <span>Verifies HMAC-SHA256 signatures via secret handle</span>
+                </div>
+                <div class="common-ext" data-ext="macos-notifier">
+                  <code>macos.notification</code>
+                  <span>Posts macOS alerts via sandboxed host bridge</span>
+                </div>
+                <div class="common-ext" data-ext="alarm-notifier">
+                  <code>macos.alarm</code>
+                  <span>Raises high-urgency sound overrides</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="layer-row">
+            <div class="layer-meta">
+              <h3>Use-case-agnostic core</h3>
+              <p>51 files, 0 domain imports</p>
+            </div>
+            <div class="layer-content core-primitives">
+              <div class="primitive">
+                <strong>Schedule engine</strong>
+                <span>Temporal IANA/DST math, progressive RRULE horizons, sleep catch-up, backward NTP skew protection</span>
+              </div>
+              <div class="primitive">
+                <strong>Durable run queue</strong>
+                <span>Atomic SQLite IMMEDIATE slot claims, bounded queues (<code>coalesce</code>, <code>drop_oldest</code>, <code>reject</code>), crash recovery</span>
+              </div>
+              <div class="primitive">
+                <strong>Process &amp; secret isolation</strong>
+                <span>Node 26 <code>--permission</code> workers, per-host <code>net-guard-preload</code>, Keychain secret redaction, double-locked approvals</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Measured Performance & Edge-Case Resilience -->
+    <section class="band" id="benchmarks">
+      <div class="container">
+        <div class="section-intro">
+          <h2>Sub-3ms scheduler ticks at 1,000 encrypted tasks</h2>
+          <p>
+            Batch-loaded <code>next_due_at_ms</code> fast paths, progressive RRULE search horizons, and single-transaction
+            SQLite WAL updates keep idle daemon ticks fast even with ChaCha20 encryption enabled at rest.
+            All numbers below were measured on macOS arm64 via <code>npm run bench:schedule</code>.
+          </p>
+        </div>
+
+        <div class="perf-layout">
+          <div class="perf-table-wrap">
+            <table class="perf-table">
+              <thead>
+                <tr>
+                  <th scope="col">Tasks</th>
+                  <th scope="col">Idle evaluateDue (p50 / p95)</th>
+                  <th scope="col">Full core tick (p50)</th>
+                  <th scope="col">getTimeline()</th>
+                  <th scope="col">48h sleep catch-up</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>100</strong></td>
+                  <td>
+                    <div class="bar-cell">
+                      <span class="bar-track"><span class="bar-fill" style="width: 2.2%"></span></span>
+                      <span>0.23 / 0.28 ms</span>
+                    </div>
+                  </td>
+                  <td>0.38 ms</td>
+                  <td>0.40 ms</td>
+                  <td>26.6 ms</td>
+                </tr>
+                <tr>
+                  <td><strong>500</strong></td>
+                  <td>
+                    <div class="bar-cell">
+                      <span class="bar-track"><span class="bar-fill" style="width: 10.7%"></span></span>
+                      <span>1.11 / 1.29 ms</span>
+                    </div>
+                  </td>
+                  <td>1.74 ms</td>
+                  <td>1.07 ms</td>
+                  <td>133.2 ms</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong>1,000</strong></td>
+                  <td>
+                    <div class="bar-cell">
+                      <span class="bar-track"><span class="bar-fill" style="width: 19.4%"></span></span>
+                      <span>2.01 / 2.11 ms</span>
+                    </div>
+                  </td>
+                  <td>3.07 ms</td>
+                  <td>1.71 ms</td>
+                  <td>244.2 ms</td>
+                </tr>
+                <tr>
+                  <td><strong>2,500</strong></td>
+                  <td>
+                    <div class="bar-cell">
+                      <span class="bar-track"><span class="bar-fill" style="width: 49.8%"></span></span>
+                      <span>5.16 / 5.62 ms</span>
+                    </div>
+                  </td>
+                  <td>8.05 ms</td>
+                  <td>4.35 ms</td>
+                  <td>609.7 ms</td>
+                </tr>
+                <tr>
+                  <td><strong>5,000</strong></td>
+                  <td>
+                    <div class="bar-cell">
+                      <span class="bar-track"><span class="bar-fill" style="width: 100%"></span></span>
+                      <span>10.37 / 12.27 ms</span>
+                    </div>
+                  </td>
+                  <td>16.33 ms</td>
+                  <td>7.99 ms</td>
+                  <td>1,222.7 ms</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="table-caption">
+              At 1,000 tasks, idle <code>evaluateDue</code> improved from a 442.4 ms unbatched baseline to 2.01 ms p50, and
+              <code>getTimeline()</code> improved from 288.4 ms to 1.71 ms.
+            </p>
+          </div>
+
+          <aside class="hardening-panel" aria-label="Restart and queue hardening guarantees">
+            <h3>Verified edge-case guarantees</h3>
+            <dl class="hardening-list">
+              <div>
+                <dt>Exclusive daemon lock</dt>
+                <dd>
+                  <code>O_CREAT | O_EXCL</code> lockfile + HTTP health probe raises
+                  <code>DaemonAlreadyRunningError</code> on live daemons and recovers stale locks after crashes.
+                </dd>
+              </div>
+              <div>
+                <dt>No replay of outside effects</dt>
+                <dd>
+                  Interrupted approved proposals are marked <code>failed</code> with
+                  <code>interruptedByRestart</code> instead of blindly re-running mutations on reboot.
+                </dd>
+              </div>
+              <div>
+                <dt>Poison-pill crash bounds</dt>
+                <dd>
+                  Runs that repeatedly crash across restarts are halted at the recovery threshold and audited as
+                  <code>run.poison_pill_aborted</code>.
+                </dd>
+              </div>
+              <div>
+                <dt>Queue backpressure policies</dt>
+                <dd>
+                  Per-task <code>maxQueued</code> supports <code>queue</code>, <code>coalesce</code>,
+                  <code>drop_oldest</code>, and <code>reject</code> (HTTP 429 <code>ERR_QUEUE_FULL</code>).
+                </dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Integration & Developer Experience -->
+    <section class="band band-plate" id="integrate">
+      <div class="container">
+        <div class="section-intro">
+          <h2>Connect coding agents over MCP or build an extension</h2>
+          <p>
+            One stdio MCP server routes automatically between an offline local SQLite core and a live background daemon,
+            while workers stay sandboxed behind explicit manifest permissions.
+          </p>
+        </div>
+
+        <div class="integrate-box">
+          <div class="integrate-bar">
+            <div class="code-tablist" role="tablist" aria-label="Integration examples">
+              <button
+                type="button"
+                class="code-tab is-active"
+                role="tab"
+                id="tab-mcp"
+                aria-selected="true"
+                aria-controls="panel-mcp"
+              >Connect via MCP</button>
+              <button
+                type="button"
+                class="code-tab"
+                role="tab"
+                id="tab-cli"
+                aria-selected="false"
+                aria-controls="panel-cli"
+                tabindex="-1"
+              >CLI and launchd daemon</button>
+              <button
+                type="button"
+                class="code-tab"
+                role="tab"
+                id="tab-sdk"
+                aria-selected="false"
+                aria-controls="panel-sdk"
+                tabindex="-1"
+              >Author an extension</button>
+            </div>
+            <button
+              type="button"
+              class="btn btn-secondary copy-btn"
+              id="copy-active-snippet"
+              data-label-default="Copy snippet"
+              data-label-copied="Copied snippet"
+            >Copy snippet</button>
+          </div>
+
+          <div class="code-panels">
+            <div class="code-panel is-active" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp">
+              <p class="panel-note">
+                Run <code>agent-cadence mcp-config</code> to emit client config. Exposes 15 tools, 5
+                <code>clock://</code> resources, and 2 prompts — omitting approval mutations by design.
+              </p>
+              <pre><code id="code-mcp">{
+  "mcpServers": {
+    "agent-cadence": {
+      "command": "npx",
+      "args": ["-y", "agent-cadence-mcp"],
+      "env": {
+        "AGENT_CADENCE_DATA_DIR": "~/.agent-cadence"
+      }
+    }
+  }
+}</code></pre>
+            </div>
+
+            <div class="code-panel" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden>
+              <p class="panel-note">
+                Control schedules, inspect queue depth and held reasons, and approve or reject outside-effect proposals.
+              </p>
+              <pre><code id="code-cli"># Start daemon and inspect natural-language schedules
+agent-cadence daemon start --port 4873
+agent-cadence tasks add --title "Check status" --schedule "every weekday at 09:00 America/New_York"
+
+# Inspect live queue and grant human approval for proposed actions
+agent-cadence tasks queue
+agent-cadence tasks ack &lt;taskId&gt;
+agent-cadence tasks approve &lt;proposalId&gt;
+
+# Generate macOS launchd background agent plist
+agent-cadence daemon launchd-plist &gt; ~/Library/LaunchAgents/com.agentsclock.daemon.plist</code></pre>
+            </div>
+
+            <div class="code-panel" role="tabpanel" id="panel-sdk" aria-labelledby="tab-sdk" hidden>
+              <p class="panel-note">
+                Workers run out-of-process with Node.js 26 <code>--permission</code> and validate with
+                <code>agent-cadence-test-kit</code>.
+              </p>
+              <pre><code id="code-sdk">import fs from "node:fs";
+import { ExtensionManifest, defineExtension } from "agent-cadence-sdk";
+
+const manifest = JSON.parse(
+  fs.readFileSync(new URL("../manifest.json", import.meta.url), "utf8")
+) as ExtensionManifest;
+
+export default defineExtension({
+  manifest,
+  actions: {
+    "hello.greet": async ({ input, nowIso }) =&gt; ({
+      summary: `Hello, ${String(input.name ?? "world")} (at ${nowIso})`,
+      details: { nowIso },
+      severity: "info",
+    }),
+  },
+});</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span>Agent Cadence v1.0.0</span>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <span>MIT License, Vivek Yadav</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/viveky259259/agent-cadence" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/viveky259259/agent-cadence/blob/main/docs/api-reference.md" target="_blank" rel="noopener noreferrer">API reference</a>
+        <a href="https://github.com/viveky259259/agent-cadence/blob/main/docs/design-note.md" target="_blank" rel="noopener noreferrer">Design note</a>
+        <a href="https://github.com/viveky259259/agent-cadence/blob/main/docs/extension-author-guide.md" target="_blank" rel="noopener noreferrer">Extension guide</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

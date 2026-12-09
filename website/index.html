@@ -37,6 +37,7 @@
         <a class="wordmark" href="#">Agent Cadence</a>
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="#simulator">Simulator</a>
+          <a href="#invocations">Invocations</a>
           <a href="#architecture">Architecture</a>
           <a href="#benchmarks">Benchmarks</a>
           <a href="#setup">Setup</a>
@@ -50,7 +51,8 @@
         <h1>Time, held in orbit.</h1>
         <p class="hero-lead">
           A local macOS timing engine for coding agents. It keeps schedules across sleep,
-          sandboxes every extension, and waits for your approval before touching anything outside.
+          invokes AI agents or inbuilt HTTP, shell, and reminder runners, sandboxes every extension,
+          and waits for your approval before touching anything outside.
         </p>
 
         <div class="hero-actions">
@@ -81,7 +83,7 @@
         </div>
         <div>
           <span class="metric-val">0 imports</span>
-          <span class="metric-desc">domain references across 51 core files</span>
+          <span class="metric-desc">domain references across 52 core files</span>
         </div>
         <div>
           <span class="metric-val">Node 26</span>
@@ -213,6 +215,65 @@
       </div>
     </section>
 
+    <!-- Typed Task Invocations (v1.1.0) -->
+    <section class="section-block" id="invocations">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Typed invocations, inbuilt for common work</h2>
+          <p class="section-sub">
+            Whether scheduled from the CLI, an MCP coding agent, or HTTP, the issuer declares how
+            each task runs. Agentic tasks specify their AI runner and prompt; common HTTP, shell,
+            and reminder tasks work out of the box with Keychain secrets and approval gating.
+          </p>
+        </div>
+
+        <div class="packs-strip">
+          <div class="packs-nav" role="tablist" aria-label="Built-in task invocation types">
+            <button type="button" class="underline-btn is-active" role="tab" aria-selected="true" data-inv="agentic">
+              Agentic (6 AI runners)
+            </button>
+            <button type="button" class="underline-btn" role="tab" aria-selected="false" data-inv="http">
+              HTTP / Webhook
+            </button>
+            <button type="button" class="underline-btn" role="tab" aria-selected="false" data-inv="shell">
+              Shell / Command
+            </button>
+            <button type="button" class="underline-btn" role="tab" aria-selected="false" data-inv="notify">
+              Notify / Reminder
+            </button>
+            <button type="button" class="underline-btn" role="tab" aria-selected="false" data-inv="extension">
+              Extension / Pipeline
+            </button>
+          </div>
+
+          <div class="pack-view" aria-live="polite">
+            <div class="pack-view-main">
+              <div class="pack-view-head">
+                <h3 id="inv-title">Agentic AI invocation</h3>
+                <code id="inv-action">core.agent_invoke</code>
+              </div>
+              <p id="inv-desc"></p>
+              <dl class="inline-specs">
+                <div>
+                  <dt>Inbuilt options</dt>
+                  <dd><code id="inv-options"></code></dd>
+                </div>
+                <div>
+                  <dt>Approval gate</dt>
+                  <dd><code class="gold-text" id="inv-gate"></code></dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="pack-view-ext">
+              <div class="ext-list-label">Issuer example (CLI / MCP)</div>
+              <pre class="plain-code"><code id="inv-code"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Open Three-Column Architecture + Reference Pack Strip -->
     <section class="section-block" id="architecture">
       <div class="wrap">
@@ -220,7 +281,7 @@
           <h2>A core that knows nothing about your domain</h2>
           <p class="section-sub">
             Scheduling, sandboxed workers, and approval enforcement stay strictly separated from your
-            use cases. Every build verifies 51 files in <code>packages/*</code> contain zero pack
+            use cases. Every build verifies 52 files in <code>packages/*</code> contain zero pack
             imports.
           </p>
         </div>
@@ -441,8 +502,9 @@
 
         <div class="setup-panel" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden>
           <pre class="terminal-code"><code>agent-cadence daemon start --port 4873
-agent-cadence tasks add --title "Check status" --schedule "every weekday at 09:00 America/New_York"
-agent-cadence tasks queue
+agent-cadence invocations list
+agent-cadence tasks add --title "Morning PR triage" --schedule "every weekday at 09:00 America/New_York" \
+  --type agentic --runner claude-cli --cwd ~/repo --prompt "Summarize open PRs" --permission-mode read-only
 agent-cadence tasks approve &lt;proposalId&gt;
 agent-cadence daemon launchd-plist &gt; ~/Library/LaunchAgents/com.agentsclock.daemon.plist</code></pre>
         </div>
@@ -472,7 +534,7 @@ export default defineExtension({
 
   <footer class="site-footer">
     <div class="wrap footer-row">
-      <span>Agent Cadence v1.0.0, MIT License, Vivek Yadav</span>
+      <span>Agent Cadence v1.1.0, MIT License, Vivek Yadav</span>
       <div class="footer-links">
         <a href="https://github.com/viveky259259/agent-cadence" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/viveky259259/agent-cadence/blob/main/docs/api-reference.md" target="_blank" rel="noopener noreferrer">API reference</a>

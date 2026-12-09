@@ -590,6 +590,92 @@ document.getElementById("btn-reset-sim").addEventListener("click", () => void re
 document.getElementById("btn-authorize").addEventListener("click", () => void decideUplink(true));
 document.getElementById("btn-abort").addEventListener("click", () => void decideUplink(false));
 
+// --- Typed Invocations Strip (v1.1.0) ---
+const INVOCATIONS = {
+  agentic: {
+    title: "Agentic AI invocation",
+    action: "core.agent_invoke",
+    desc: "Issuer supplies the AI runner, prompt, system prompt, model, cwd, allowed tools, and Keychain secretEnv. Supports both local agent CLIs and HTTP agent endpoints with full secret redaction.",
+    options: "claude-sdk · claude-cli · codex-cli · gemini-cli · http-agent · custom-cli",
+    gate: "Read-only / propose-only run directly; allow-writes requires human approval",
+    code: `agent-cadence tasks add \\
+  --title "Morning PR triage" \\
+  --schedule "every weekday at 9am" \\
+  --type agentic --runner claude-cli \\
+  --cwd ~/repo --permission-mode read-only \\
+  --prompt "Summarize open PRs and flag failing checks"`,
+  },
+  http: {
+    title: "HTTP / Webhook request",
+    action: "core.http_request",
+    desc: "Invoke any REST or webhook endpoint with custom headers, expected status codes, timeouts, and Keychain-backed Authorization secrets that never appear raw in logs.",
+    options: "GET · HEAD · POST · PUT · PATCH · DELETE · authSecret · expectedStatus",
+    gate: "GET/HEAD run read-only; POST/PUT/PATCH/DELETE require human approval by default",
+    code: `agent-cadence tasks add \\
+  --title "API health check" \\
+  --schedule "every 5 minutes" \\
+  --type http --method GET \\
+  --url https://api.example.com/health \\
+  --expected-status 200`,
+  },
+  shell: {
+    title: "Shell / Local command",
+    action: "core.shell_exec",
+    desc: "Invoke a local binary or script via safe execFile spawning with explicit args, working directory, wall-clock timeout, and Keychain secretEnv injection.",
+    options: "command · args · cwd · secretEnv · timeoutMs · --read-only",
+    gate: "Human approval required by default (pass --read-only for read-only commands)",
+    code: `agent-cadence tasks add \\
+  --title "Disk usage check" \\
+  --schedule "every hour" \\
+  --type shell --command df --arg -h \\
+  --read-only`,
+  },
+  notify: {
+    title: "Notification / Human reminder",
+    action: "core.notify",
+    desc: "Deliver scheduled reminders through an installed notifier extension or the built-in macOS/audit alert channel, with optional acknowledgement escalation.",
+    options: "message · severity (info|warn|critical) · sound · --require-ack · notifierId",
+    gate: "None (optional --require-ack holds task in Needs Attention until acknowledged)",
+    code: `agent-cadence tasks add \\
+  --title "Standup check-in" \\
+  --schedule "every weekday at 10am" \\
+  --type notify --severity warn \\
+  --message "Join standup room" --require-ack`,
+  },
+  extension: {
+    title: "Extension action or multi-step pipeline",
+    action: "<extension-action-id>",
+    desc: "Invoke any action or comparator contributed by an installed extension, or compose multi-step pipelines with conditions, retries, and idempotency keys via MCP or HTTP.",
+    options: "kind: extension (actionId + input) · kind: pipeline (steps[]) · list_invocation_options",
+    gate: "Enforces hasOutsideEffects declared by each extension action",
+    code: `agent-cadence tasks add \\
+  --title "Custom extension run" \\
+  --schedule "every day at 8am" \\
+  --type extension --action hello.greet \\
+  --input-json '{"name":"mission-control"}'`,
+  },
+};
+
+function selectInvocation(key) {
+  const item = INVOCATIONS[key];
+  if (!item) return;
+  for (const tab of document.querySelectorAll("[data-inv]")) {
+    const active = tab.dataset.inv === key;
+    tab.classList.toggle("is-active", active);
+    tab.setAttribute("aria-selected", String(active));
+  }
+  document.getElementById("inv-title").textContent = item.title;
+  document.getElementById("inv-action").textContent = item.action;
+  document.getElementById("inv-desc").textContent = item.desc;
+  document.getElementById("inv-options").textContent = item.options;
+  document.getElementById("inv-gate").textContent = item.gate;
+  document.getElementById("inv-code").textContent = item.code;
+}
+
+for (const tab of document.querySelectorAll("[data-inv]")) {
+  tab.addEventListener("click", () => selectInvocation(tab.dataset.inv));
+}
+
 // --- Reference Packs Strip ---
 const PACKS = {
   "portal-rounds": {
@@ -722,6 +808,7 @@ for (const btn of document.querySelectorAll(".copy-btn")) {
 // Init
 initHeroOrbitalCanvas();
 buildTrackSvg();
+selectInvocation("agentic");
 selectPack("portal-rounds");
 void resetSim();
 startLiveSimTicker();

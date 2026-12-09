@@ -1,6 +1,6 @@
 {
   "name": "agent-cadence",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Command-line interface and daemon launcher for Agent Cadence",
   "license": "MIT",
   "engines": {
@@ -31,10 +31,10 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "agent-cadence-core": "1.0.0",
-    "agent-cadence-sdk": "1.0.0",
-    "agent-cadence-mcp": "1.0.0",
-    "agent-cadence-ui": "1.0.0",
+    "agent-cadence-core": "1.1.0",
+    "agent-cadence-sdk": "1.1.0",
+    "agent-cadence-mcp": "1.1.0",
+    "agent-cadence-ui": "1.1.0",
     "commander": "^15.1.0"
   }
 }

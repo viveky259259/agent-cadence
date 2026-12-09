@@ -25,6 +25,7 @@ import {
 import { SecretRedactor } from "../storage/secrets.js";
 import { interpolateValue, sleepMs } from "../utils.js";
 import { ApprovalsEngine } from "./approvals.js";
+import { BuiltinActionRegistry } from "./builtin-actions.js";
 import { areDependenciesSatisfied } from "./dependencies.js";
 import { EscalationEngine } from "./escalation.js";
 
@@ -97,6 +98,7 @@ export class RunEngine {
     private readonly redactor: SecretRedactor,
     private readonly extensionHost: ExtensionHost,
     private readonly aiRunner: AiRunner,
+    private readonly builtinActions: BuiltinActionRegistry,
     private readonly tasksRepo: TaskRepository,
     private readonly bundlesRepo: ContextBundleRepository,
     private readonly runsRepo: RunRepository,
@@ -728,7 +730,16 @@ export class RunEngine {
           continue;
         }
 
-        const resolvedInput = interpolateValue(step.input ?? {}, bundle.facts);
+        const resolvedInput =
+          step.refId === "core.agent_invoke"
+            ? {
+                ...interpolateValue(step.input ?? {}, bundle.facts),
+                ...(step.input?.args !== undefined ? { args: step.input.args } : {}),
+                ...(step.input?.bodyTemplate !== undefined
+                  ? { bodyTemplate: step.input.bodyTemplate }
+                  : {}),
+              }
+            : interpolateValue(step.input ?? {}, bundle.facts);
         const effectiveIdemKey = step.idempotencyKey
           ? interpolateValue(step.idempotencyKey, bundle.facts)
           : undefined;
@@ -763,42 +774,82 @@ export class RunEngine {
         }
 
         // Outside-effect action in pipeline MUST become a ProposedAction, never auto-run!
-        if (step.kind === "action" && step.refId !== "core.ai_run") {
-          const contrib = this.extensionHost.getActionContribution(step.refId);
-          if (contrib?.contrib.hasOutsideEffects) {
-            const prop = this.approvals.createProposal(task.id, run.id, {
-              actionId: step.refId,
-              title: `Execute ${contrib.contrib.name}`,
-              reason: `Pipeline step "${step.id}" requested outside-effect action`,
-              preview: {
-                summary: `Invoke "${step.refId}" with prepared input`,
-                diffOrPayload: resolvedInput,
-              },
-              input: resolvedInput,
-              idempotencyKey: effectiveIdemKey,
-            });
-            const synthetic: StepResult = {
-              summary: `Proposed "${step.refId}" for human approval (proposal=${prop.id})`,
-              details: { proposalId: prop.id, awaitingApproval: true },
-              severity: "warn",
-            };
-            stepResults.push(synthetic);
-            summaries.push(synthetic.summary);
-            this.runsRepo.recordStep({
-              id: crypto.randomUUID(),
-              runId: run.id,
-              stepIndex: idx,
-              stepId: step.id,
-              kind: step.kind,
-              refId: step.refId,
-              status: "proposed",
-              attempt: 1,
-              idempotencyKey: effectiveIdemKey,
-              result: synthetic,
-              startedAtMs: this.clock.nowMs(),
-              finishedAtMs: this.clock.nowMs(),
-            });
-            continue;
+        if (step.kind === "action") {
+          if (this.builtinActions.isBuiltinAction(step.refId)) {
+            if (this.builtinActions.hasOutsideEffects(step.refId, resolvedInput)) {
+              const desc = this.builtinActions.describeProposal(step.refId, resolvedInput);
+              const prop = this.approvals.createProposal(task.id, run.id, {
+                actionId: step.refId,
+                title: desc.title,
+                reason: `Pipeline step "${step.id}" requested built-in outside-effect action`,
+                preview: {
+                  summary: desc.summary,
+                  target: desc.target,
+                  diffOrPayload: resolvedInput,
+                },
+                input: resolvedInput,
+                idempotencyKey: effectiveIdemKey,
+              });
+              const synthetic: StepResult = {
+                summary: `Proposed "${step.refId}" for human approval (proposal=${prop.id})`,
+                details: { proposalId: prop.id, awaitingApproval: true },
+                severity: "warn",
+              };
+              stepResults.push(synthetic);
+              summaries.push(synthetic.summary);
+              this.runsRepo.recordStep({
+                id: crypto.randomUUID(),
+                runId: run.id,
+                stepIndex: idx,
+                stepId: step.id,
+                kind: step.kind,
+                refId: step.refId,
+                status: "proposed",
+                attempt: 1,
+                idempotencyKey: effectiveIdemKey,
+                result: synthetic,
+                startedAtMs: this.clock.nowMs(),
+                finishedAtMs: this.clock.nowMs(),
+              });
+              continue;
+            }
+          } else {
+            const contrib = this.extensionHost.getActionContribution(step.refId);
+            if (contrib?.contrib.hasOutsideEffects) {
+              const prop = this.approvals.createProposal(task.id, run.id, {
+                actionId: step.refId,
+                title: `Execute ${contrib.contrib.name}`,
+                reason: `Pipeline step "${step.id}" requested outside-effect action`,
+                preview: {
+                  summary: `Invoke "${step.refId}" with prepared input`,
+                  diffOrPayload: resolvedInput,
+                },
+                input: resolvedInput,
+                idempotencyKey: effectiveIdemKey,
+              });
+              const synthetic: StepResult = {
+                summary: `Proposed "${step.refId}" for human approval (proposal=${prop.id})`,
+                details: { proposalId: prop.id, awaitingApproval: true },
+                severity: "warn",
+              };
+              stepResults.push(synthetic);
+              summaries.push(synthetic.summary);
+              this.runsRepo.recordStep({
+                id: crypto.randomUUID(),
+                runId: run.id,
+                stepIndex: idx,
+                stepId: step.id,
+                kind: step.kind,
+                refId: step.refId,
+                status: "proposed",
+                attempt: 1,
+                idempotencyKey: effectiveIdemKey,
+                result: synthetic,
+                startedAtMs: this.clock.nowMs(),
+                finishedAtMs: this.clock.nowMs(),
+              });
+              continue;
+            }
           }
         }
 
@@ -831,14 +882,16 @@ export class RunEngine {
                 },
                 step.timeoutMs
               );
-            } else if (step.refId === "core.ai_run") {
-              stepOutcome = await this.aiRunner.runStep({
+            } else if (this.builtinActions.isBuiltinAction(step.refId)) {
+              stepOutcome = await this.builtinActions.execute(step.refId, {
                 taskId: task.id,
+                taskTitle: task.title,
                 runId: run.id,
                 stepId: step.id,
                 input: resolvedInput,
                 bundle,
                 earlierStepResults: stepResults,
+                nowIso: this.clock.nowIso(),
                 timezone,
                 defaultResultSchemaId: template?.resultSchemaId,
                 allowedExtensionIds: allowedExtIds,

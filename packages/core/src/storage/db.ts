@@ -297,6 +297,8 @@ export class EncryptedDatabase {
     // Idempotent column migrations for existing encrypted databases
     this.ensureColumn("tasks", "max_queued", "INTEGER NOT NULL DEFAULT 32");
     this.ensureColumn("tasks", "queue_overflow_policy", "TEXT NOT NULL DEFAULT 'queue'");
+    this.ensureColumn("tasks", "task_type", "TEXT");
+    this.ensureColumn("tasks", "invocation_json", "TEXT");
     this.ensureColumn("task_runs", "recovery_count", "INTEGER NOT NULL DEFAULT 0");
   }
 

@@ -13,6 +13,7 @@ export * from "./ai/ai-runner.js";
 export * from "./engine/dependencies.js";
 export * from "./engine/approvals.js";
 export * from "./engine/escalation.js";
+export * from "./engine/builtin-actions.js";
 export * from "./engine/run-engine.js";
 export * from "./core-service.js";
 export * from "./daemon/launchd.js";

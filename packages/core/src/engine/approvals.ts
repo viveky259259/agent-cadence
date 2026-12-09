@@ -12,6 +12,7 @@ import {
 } from "../storage/repositories.js";
 import { SecretRedactor } from "../storage/secrets.js";
 import { canonicalJson, sha256 } from "../utils.js";
+import { BuiltinActionRegistry } from "./builtin-actions.js";
 
 function mapProposalRow(r: Record<string, unknown>): ProposedActionRecord {
   return {
@@ -43,6 +44,7 @@ function mapProposalRow(r: Record<string, unknown>): ProposedActionRecord {
 
 export class ApprovalsEngine {
   private refreshTaskStateCallback: (taskId: string) => void = () => {};
+  private builtinActions?: BuiltinActionRegistry;
 
   constructor(
     private readonly db: SqliteDb,
@@ -59,13 +61,18 @@ export class ApprovalsEngine {
     this.refreshTaskStateCallback = cb;
   }
 
+  setBuiltinActions(builtinActions: BuiltinActionRegistry): void {
+    this.builtinActions = builtinActions;
+  }
+
   createProposal(
     taskId: string,
     runId: string,
     proposal: ProposedActionInput
   ): ProposedActionRecord {
     const contrib = this.extensionHost.getActionContribution(proposal.actionId);
-    const extensionId = contrib?.extensionId ?? "unknown";
+    const extensionId = contrib?.extensionId
+      ?? (this.builtinActions?.isBuiltinAction(proposal.actionId) ? "core" : "unknown");
 
     const cleanInput = this.redactor.redactValue(proposal.input);
     const cleanPreview = this.redactor.redactValue(proposal.preview);
@@ -243,18 +250,33 @@ export class ApprovalsEngine {
 
     let executionResult: StepResult;
     try {
-      executionResult = await this.extensionHost.invokeAction(
-        proposal.actionId,
-        {
+      if (this.builtinActions?.isBuiltinAction(proposal.actionId)) {
+        executionResult = await this.builtinActions.execute(proposal.actionId, {
           taskId: proposal.taskId,
+          taskTitle: task.title,
           runId: proposal.runId,
+          stepId: `approved:${proposal.id}`,
           input: proposal.input,
           bundle,
+          earlierStepResults: [],
           nowIso: this.clock.nowIso(),
           timezone: "UTC",
-        },
-        { proposalId, approvalId }
-      );
+          approvalContext: { proposalId, approvalId },
+        });
+      } else {
+        executionResult = await this.extensionHost.invokeAction(
+          proposal.actionId,
+          {
+            taskId: proposal.taskId,
+            runId: proposal.runId,
+            input: proposal.input,
+            bundle,
+            nowIso: this.clock.nowIso(),
+            timezone: "UTC",
+          },
+          { proposalId, approvalId }
+        );
+      }
     } catch (err) {
       this.db
         .prepare("UPDATE proposed_actions SET status = 'failed' WHERE id = ?")

@@ -1,5 +1,6 @@
 import path from "node:path";
 import {
+  BuiltinInvocationOption,
   ContextAttachment,
   ContextBundleView,
   ContextUrl,
@@ -33,6 +34,7 @@ export interface McpQueueSnapshot {
 export interface McpBackend {
   listExtensions(): Promise<InstalledExtensionRecord[]>;
   listTemplates(): Promise<ReturnType<CoreService["listTemplates"]>>;
+  listBuiltinInvocations(): Promise<BuiltinInvocationOption[]>;
   createTask(input: CreateTaskInput): Promise<TaskRecord>;
   instantiateTemplate(
     templateId: string,
@@ -126,6 +128,10 @@ export class InProcessMcpBackend implements McpBackend {
 
   async listTemplates() {
     return this.core.listTemplates();
+  }
+
+  async listBuiltinInvocations(): Promise<BuiltinInvocationOption[]> {
+    return this.core.listBuiltinInvocations();
   }
 
   async createTask(input: CreateTaskInput): Promise<TaskRecord> {
@@ -335,6 +341,13 @@ export class AutoRoutingMcpBackend implements McpBackend {
     return await this.withRoute(
       (base) => httpJson<ReturnType<CoreService["listTemplates"]>>(base, "/api/v1/templates"),
       async (core) => core.listTemplates()
+    );
+  }
+
+  async listBuiltinInvocations(): Promise<BuiltinInvocationOption[]> {
+    return await this.withRoute(
+      (base) => httpJson<BuiltinInvocationOption[]>(base, "/api/v1/invocations"),
+      async (core) => core.listBuiltinInvocations()
     );
   }
 

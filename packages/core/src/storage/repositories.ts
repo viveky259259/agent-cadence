@@ -14,8 +14,10 @@ import {
   StepResult,
   TaskDeadlineSpec,
   TaskDependencySpec,
+  TaskInvocationSpec,
   TaskState,
   TaskSummaryView,
+  TaskType,
 } from "agent-cadence-sdk";
 import { SqliteDb } from "./db.js";
 
@@ -24,6 +26,8 @@ export interface TaskRecord {
   title: string;
   owner: string;
   tags: string[];
+  taskType?: TaskType;
+  invocation?: TaskInvocationSpec;
   templateId?: string;
   state: TaskState;
   schedules: ScheduleSpec[];
@@ -146,6 +150,7 @@ export function toTaskSummaryView(task: TaskRecord): TaskSummaryView {
     title: task.title,
     owner: task.owner,
     tags: task.tags,
+    taskType: task.taskType,
     templateId: task.templateId,
     state: task.state,
     schedules: task.schedules,
@@ -161,6 +166,10 @@ function mapTaskRow(row: Record<string, unknown>): TaskRecord {
     title: String(row.title),
     owner: String(row.owner),
     tags: JSON.parse(String(row.tags_json)) as string[],
+    taskType: (row.task_type as TaskType | null) ?? undefined,
+    invocation: row.invocation_json
+      ? (JSON.parse(String(row.invocation_json)) as TaskInvocationSpec)
+      : undefined,
     templateId: (row.template_id as string | null) ?? undefined,
     state: String(row.state) as TaskState,
     schedules: JSON.parse(String(row.schedules_json)) as ScheduleSpec[],
@@ -232,17 +241,19 @@ export class TaskRepository {
     this.db
       .prepare(
         `INSERT INTO tasks (
-          id, title, owner, tags_json, template_id, state, schedules_json,
+          id, title, owner, tags_json, task_type, invocation_json, template_id, state, schedules_json,
           context_sources_json, pipeline_json, escalation_policy_json,
           parent_task_id, dependencies_json, deadline_json, snoozed_until_ms,
           max_concurrency, max_queued, queue_overflow_policy, created_at_ms, updated_at_ms
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         task.id,
         task.title,
         task.owner,
         JSON.stringify(task.tags),
+        task.taskType ?? null,
+        task.invocation ? JSON.stringify(task.invocation) : null,
         task.templateId ?? null,
         task.state,
         JSON.stringify(task.schedules),

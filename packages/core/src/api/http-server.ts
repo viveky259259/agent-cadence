@@ -198,6 +198,11 @@ export class HttpApiServer {
       return;
     }
 
+    if (method === "GET" && pathname === "/api/v1/invocations") {
+      sendJson(res, 200, this.core.listBuiltinInvocations());
+      return;
+    }
+
     if (method === "GET" && pathname === "/api/v1/tasks") {
       const state = url.searchParams.get("state") as TaskState | null;
       const tag = url.searchParams.get("tag");

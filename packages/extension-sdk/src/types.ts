@@ -301,12 +301,150 @@ export interface TaskSummaryView {
   title: string;
   owner: string;
   tags: string[];
+  taskType?: TaskType;
   templateId?: string;
   state: TaskState;
   schedules: ScheduleSpec[];
   deadline?: TaskDeadlineSpec;
   createdAt: string;
   updatedAt: string;
+}
+
+export type TaskType =
+  | "agentic"
+  | "http"
+  | "shell"
+  | "notify"
+  | "extension"
+  | "pipeline";
+
+export type AgenticRunnerKind =
+  | "claude-sdk"
+  | "claude-cli"
+  | "codex-cli"
+  | "gemini-cli"
+  | "http-agent"
+  | "custom-cli";
+
+export type AgenticPermissionMode =
+  | "read-only"
+  | "propose-only"
+  | "allow-writes";
+
+export interface HttpAuthSecretSpec {
+  secretName: string;
+  header?: string;
+  prefix?: string;
+}
+
+export interface AgenticInvocationSpec {
+  kind: "agentic";
+  runner: AgenticRunnerKind;
+  prompt: string;
+  systemPrompt?: string;
+  model?: string;
+  cwd?: string;
+  maxTurns?: number;
+  maxTokens?: number;
+  maxWallClockMs?: number;
+  permissionMode?: AgenticPermissionMode;
+  outputMode?: "text" | "json";
+  resultSchemaId?: string;
+  resultSchema?: Record<string, unknown>;
+  allowedTools?: string[];
+  allowedExtensionIds?: string[];
+  env?: Record<string, string>;
+  /** Maps environment variable name -> Keychain secret name (resolved at runtime, never logged). */
+  secretEnv?: Record<string, string>;
+  /** For runner="custom-cli" (or overriding executable for inbuilt CLIs). */
+  command?: string;
+  /** For runner="custom-cli" (supports {{prompt}}, {{systemPrompt}}, {{model}}, {{cwd}}, {{contextJson}}). */
+  args?: string[];
+  stdinMode?: "prompt" | "json" | "none";
+  /** For runner="http-agent". */
+  url?: string;
+  method?: "POST" | "PUT" | "PATCH";
+  headers?: Record<string, string>;
+  authSecret?: HttpAuthSecretSpec;
+  bodyTemplate?: Record<string, unknown>;
+  /** Explicitly mark whether invoking this agent has outside effects (defaults to true only when permissionMode="allow-writes"). */
+  hasOutsideEffects?: boolean;
+}
+
+export interface HttpInvocationSpec {
+  kind: "http";
+  url: string;
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+  headers?: Record<string, string>;
+  authSecret?: HttpAuthSecretSpec;
+  body?: unknown;
+  expectedStatus?: number[];
+  timeoutMs?: number;
+  /** Defaults to false for GET/HEAD, true for POST/PUT/PATCH/DELETE. */
+  hasOutsideEffects?: boolean;
+}
+
+export interface ShellInvocationSpec {
+  kind: "shell";
+  command: string;
+  args?: string[];
+  cwd?: string;
+  env?: Record<string, string>;
+  /** Maps environment variable name -> Keychain secret name (resolved at runtime, never logged). */
+  secretEnv?: Record<string, string>;
+  stdin?: string;
+  useShell?: boolean;
+  timeoutMs?: number;
+  /** Defaults to true for safety; set false for explicitly read-only commands. */
+  hasOutsideEffects?: boolean;
+}
+
+export interface NotifyInvocationSpec {
+  kind: "notify";
+  title?: string;
+  message: string;
+  severity?: Severity;
+  notifierId?: string;
+  recipient?: string;
+  sound?: boolean;
+  requireAcknowledgement?: boolean;
+  config?: Record<string, unknown>;
+}
+
+export interface ExtensionInvocationSpec {
+  kind: "extension";
+  actionId: string;
+  stepKind?: "action" | "comparator";
+  input?: Record<string, unknown>;
+  timeoutMs?: number;
+  retry?: RetryPolicy;
+  idempotencyKey?: string;
+  concurrencyGroup?: string;
+}
+
+export interface PipelineInvocationSpec {
+  kind: "pipeline";
+  steps: PipelineStepSpec[];
+}
+
+export type TaskInvocationSpec =
+  | AgenticInvocationSpec
+  | HttpInvocationSpec
+  | ShellInvocationSpec
+  | NotifyInvocationSpec
+  | ExtensionInvocationSpec
+  | PipelineInvocationSpec;
+
+export interface BuiltinInvocationOption {
+  kind: TaskType;
+  runner?: AgenticRunnerKind;
+  actionId: string;
+  title: string;
+  description: string;
+  defaultOutsideEffects: boolean | "method_dependent" | "permission_dependent";
+  requiredFields: string[];
+  optionalFields: string[];
+  example: TaskInvocationSpec;
 }
 
 export interface CoreEventEnvelope {

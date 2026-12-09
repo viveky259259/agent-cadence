@@ -1,6 +1,6 @@
 {
   "name": "agent-cadence-test-kit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Contract compliance test runner for Agent Cadence extensions",
   "license": "MIT",
   "engines": {
@@ -37,8 +37,8 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "agent-cadence-core": "1.0.0",
-    "agent-cadence-sdk": "1.0.0",
+    "agent-cadence-core": "1.1.0",
+    "agent-cadence-sdk": "1.1.0",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1"
   }

@@ -9,6 +9,7 @@ import {
   PipelineStepSpec,
   QueueOverflowPolicy,
   ScheduleSpec,
+  TaskInvocationSpec,
   TaskState,
 } from "agent-cadence-sdk";
 import { CoreService } from "agent-cadence-core";
@@ -73,7 +74,7 @@ export function createAgentsClockMcpServer(
 
   const server = new McpServer({
     name: "agent-cadence",
-    version: "1.0.0",
+    version: "1.1.0",
   });
 
   // 1. list_extensions
@@ -98,15 +99,28 @@ export function createAgentsClockMcpServer(
     wrapTool(async () => await backend.listTemplates())
   );
 
-  // 3. create_task (ad-hoc tasks with optional NL schedule, dependencies, deadline, queue policy, or AI step)
+  // 2b. list_invocation_options
+  server.registerTool(
+    "list_invocation_options",
+    {
+      title: "List Built-In Invocation Options",
+      description:
+        "List inbuilt task invocation options (agentic runners: claude-sdk, claude-cli, codex-cli, gemini-cli, http-agent, custom-cli; plus http, shell, notify, extension, pipeline) and their required/optional fields.",
+      annotations: { readOnlyHint: true },
+    },
+    wrapTool(async () => await backend.listBuiltinInvocations())
+  );
+
+  // 3. create_task (ad-hoc tasks with typed invocation, NL schedule, dependencies, deadline, queue policy, or legacy AI step)
   server.registerTool(
     "create_task",
     {
       title: "Create Task",
       description:
-        "Create a custom scheduled, relative, or event-driven task with context facts, dependencies, deadlines, queue backpressure policy, or an ai_run step.",
+        "Create a scheduled, relative, or event-driven task. Provide `invocation` to specify how the task executes: kind='agentic' (with runner: claude-sdk|claude-cli|codex-cli|gemini-cli|http-agent|custom-cli, prompt, model, cwd, permissionMode, secretEnv, etc.), kind='http', kind='shell', kind='notify', kind='extension', or kind='pipeline'. Call list_invocation_options to inspect schemas.",
       inputSchema: {
         title: z.string(),
+        invocation: z.record(z.string(), z.unknown()).optional(),
         naturalSchedule: z.string().optional(),
         schedules: z.array(z.record(z.string(), z.unknown())).optional(),
         timezone: z.string().optional(),
@@ -130,20 +144,19 @@ export function createAgentsClockMcpServer(
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
     wrapTool(async (args) => {
+      let invocation = args.invocation as TaskInvocationSpec | undefined;
       const pipeline: PipelineStepSpec[] = [];
-      if (args.aiPrompt) {
-        pipeline.push({
-          id: "ai-step",
-          kind: "action",
-          refId: "core.ai_run",
-          input: {
-            prompt: args.aiPrompt,
-            ...(args.aiModel ? { model: args.aiModel } : {}),
-          },
-        });
+      if (!invocation && args.aiPrompt) {
+        invocation = {
+          kind: "agentic",
+          runner: "claude-sdk",
+          prompt: args.aiPrompt,
+          ...(args.aiModel ? { model: args.aiModel } : {}),
+        };
       }
       const task = await backend.createTask({
         title: args.title,
+        invocation,
         naturalSchedule: args.naturalSchedule,
         schedules: args.schedules as ScheduleSpec[] | undefined,
         timezone: args.timezone,
@@ -162,7 +175,7 @@ export function createAgentsClockMcpServer(
               countdownMinutes: args.countdownMinutes ?? [60, 15, 5],
             }
           : undefined,
-        pipeline,
+        pipeline: invocation ? undefined : pipeline,
         maxConcurrency: args.maxConcurrency,
         maxQueued: args.maxQueued,
         queueOverflowPolicy: args.queueOverflowPolicy as QueueOverflowPolicy | undefined,
@@ -171,6 +184,8 @@ export function createAgentsClockMcpServer(
       return {
         taskId: task.id,
         title: task.title,
+        taskType: task.taskType,
+        invocation: task.invocation,
         state: task.state,
         schedules: task.schedules,
         deadline: task.deadline,

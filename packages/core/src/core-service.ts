@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import path from "node:path";
 import {
+  BuiltinInvocationOption,
   CapabilitySpec,
   ContextAttachment,
   ContextBundleView,
@@ -14,12 +15,19 @@ import {
   SecretHandle,
   TaskDeadlineSpec,
   TaskDependencySpec,
+  TaskInvocationSpec,
   TaskState,
+  TaskType,
   UiPanelView,
 } from "agent-cadence-sdk";
 import { AiAgentBackend, AiRunner, createDefaultAiBackend } from "./ai/ai-runner.js";
 import { Clock, SystemClock } from "./clock.js";
 import { ApprovalsEngine } from "./engine/approvals.js";
+import {
+  BUILTIN_INVOCATION_OPTIONS,
+  BuiltinActionRegistry,
+  compileTaskInvocation,
+} from "./engine/builtin-actions.js";
 import {
   DeadlineTracker,
   areDependenciesSatisfied,
@@ -72,6 +80,8 @@ export interface CreateTaskInput {
   title: string;
   owner?: string;
   tags?: string[];
+  taskType?: TaskType;
+  invocation?: TaskInvocationSpec;
   templateId?: string;
   schedules?: ScheduleSpec[];
   naturalSchedule?: string;
@@ -124,6 +134,7 @@ export class CoreService {
   public readonly escalation: EscalationEngine;
   public readonly aiBackend: AiAgentBackend;
   public readonly aiRunner: AiRunner;
+  public readonly builtinActions: BuiltinActionRegistry;
   public readonly runEngine: RunEngine;
   private readonly startedEventTriggers = new Map<string, string>();
   private closing = false;
@@ -192,6 +203,15 @@ export class CoreService {
       this.extensionHost,
       this.aiBackend
     );
+    this.builtinActions = new BuiltinActionRegistry(
+      this.clock,
+      this.audit,
+      this.secrets,
+      this.redactor,
+      this.aiRunner,
+      this.extensionHost
+    );
+    this.approvals.setBuiltinActions(this.builtinActions);
 
     this.runEngine = new RunEngine(
       db,
@@ -201,6 +221,7 @@ export class CoreService {
       this.redactor,
       this.extensionHost,
       this.aiRunner,
+      this.builtinActions,
       this.tasksRepo,
       this.bundlesRepo,
       this.runsRepo,
@@ -301,17 +322,35 @@ export class CoreService {
       }
     }
 
+    const compiled = input.invocation
+      ? compileTaskInvocation(input.invocation, input.title)
+      : undefined;
+
+    const effectivePipeline =
+      input.pipeline && input.pipeline.length > 0
+        ? input.pipeline
+        : (compiled?.pipeline ?? []);
+    const effectiveTaskType: TaskType | undefined =
+      compiled?.taskType ?? input.taskType;
+    const effectiveEscalationPolicy =
+      input.escalationPolicy ?? compiled?.defaultEscalationPolicy;
+    const sanitizedInvocation = input.invocation
+      ? this.redactor.redactValue(input.invocation)
+      : undefined;
+
     const task: TaskRecord = {
       id,
       title: input.title,
       owner: input.owner ?? "local-user",
       tags: input.tags ?? [],
+      taskType: effectiveTaskType,
+      invocation: sanitizedInvocation,
       templateId: input.templateId,
       state: "scheduled",
       schedules,
       contextSources: input.contextSources ?? [],
-      pipeline: input.pipeline ?? [],
-      escalationPolicy: input.escalationPolicy,
+      pipeline: effectivePipeline,
+      escalationPolicy: effectiveEscalationPolicy,
       parentTaskId: input.parentTaskId,
       dependencies,
       deadline: input.deadline,
@@ -345,6 +384,7 @@ export class CoreService {
       taskId: id,
       details: {
         title: task.title,
+        taskType: task.taskType,
         templateId: task.templateId,
         schedules: task.schedules,
         dependencies: task.dependencies,
@@ -357,6 +397,10 @@ export class CoreService {
     );
 
     return this.tasksRepo.getById(id)!;
+  }
+
+  listBuiltinInvocations(): BuiltinInvocationOption[] {
+    return BUILTIN_INVOCATION_OPTIONS;
   }
 
   instantiateTemplate(

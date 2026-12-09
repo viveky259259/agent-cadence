@@ -1,13 +1,13 @@
 {
   "name": "@agent-cadence/common-browser-reader",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "main": "./dist/index.js",
   "scripts": {
     "build": "tsc -b"
   },
   "dependencies": {
-    "agent-cadence-sdk": "1.0.0",
+    "agent-cadence-sdk": "1.1.0",
     "cheerio": "^1.2.0"
   },
   "private": true

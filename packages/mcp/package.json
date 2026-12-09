@@ -1,6 +1,6 @@
 {
   "name": "agent-cadence-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Model Context Protocol (MCP) stdio server for Agent Cadence",
   "license": "MIT",
   "engines": {
@@ -37,8 +37,8 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "agent-cadence-core": "1.0.0",
-    "agent-cadence-sdk": "1.0.0",
+    "agent-cadence-core": "1.1.0",
+    "agent-cadence-sdk": "1.1.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7"
   }

@@ -340,7 +340,15 @@ export class EscalationEngine {
       config: stage.config,
     };
 
-    const receipt = await this.extensionHost.invokeNotifier(stage.notifierId, payload);
+    const receipt =
+      stage.notifierId === "core.notify"
+        ? {
+            delivered: true,
+            channel: "core.notify",
+            recipient: stage.recipient,
+            timestamp: this.clock.nowIso(),
+          }
+        : await this.extensionHost.invokeNotifier(stage.notifierId, payload);
 
     this.audit.append({
       category: "notification",
